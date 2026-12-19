@@ -1,6 +1,10 @@
 import { useState,useEffect } from "react";
+import {useDispatch,useSelector} from "react-redux";
 import api from "../services/api";
-
+import {
+    setOrganizations,
+    setCurrentOrganization
+} from "../redux/slices/organizationSlice";
 function Organizations() {
 
     const [name, setName] = useState("");
@@ -11,16 +15,19 @@ function Organizations() {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
-    const [organizations,setOrganizations] = useState([]);
+    
     const [isFetching,setIsFetching] = useState(false);
     const [fetchError,setFetchError]  = useState("");
-
+const dispatch = useDispatch();
+const {organizations,currentOrganization} = useSelector(
+    (state)=>state.organization
+);
     const fetchOrganizations = async()=>{
         setIsFetching(true);
         setFetchError("");
         try{
             const response = await api.get("/organizations");
-            setOrganizations(response.data.organizations);
+            dispatch(setOrganizations(response.data.organizations));
         }catch(error){
             setFetchError(
                 error.response?.data?.message || "Failed to fetch organizations"
@@ -29,9 +36,36 @@ function Organizations() {
             setIsFetching(false);
         }
     }
-    useEffect(()=>{
-        fetchOrganizations();
-    },[]);
+   useEffect(() => {
+
+    const loadOrganizations = async () => {
+
+        await fetchOrganizations();
+
+        const savedOrganizationId = localStorage.getItem(
+            "currentOrganizationId"
+        );
+
+        if (savedOrganizationId) {
+
+            const response = await api.get("/organizations");
+
+            const savedOrganization = response.data.organizations.find(
+                (organization) => organization.id === savedOrganizationId
+            );
+
+            if (savedOrganization) {
+                dispatch(setCurrentOrganization(savedOrganization));
+            } else {
+                localStorage.removeItem("currentOrganizationId");
+                dispatch(setCurrentOrganization(null));
+            }
+        }
+    };
+
+    loadOrganizations();
+
+}, []);
     const handleSubmit = async (e) => {
         e.preventDefault();
         
@@ -62,24 +96,26 @@ function Organizations() {
         }
     };
 
+ 
     return (
-        <div className="max-w-2xl mx-auto p-6">
+    <div className="p-6">
 
-            <h1 className="text-2xl font-bold text-slate-800 mb-2">
+        {/* Page Heading */}
+        <h1 className="text-2xl font-bold text-slate-800 mb-6">
+            Organizations
+        </h1>
+
+        {/* Create Organization Form */}
+        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm mb-8">
+
+            <h2 className="text-xl font-semibold text-slate-800 mb-4">
                 Create Organization
-            </h1>
+            </h2>
 
-            <p className="text-slate-500 mb-6">
-                Create your organization to start managing projects and employees.
-            </p>
-
-            <form
-                onSubmit={handleSubmit}
-                className="bg-white p-6 rounded-xl border border-slate-200 space-y-5"
-            >
+            <form onSubmit={handleSubmit} className="space-y-4">
 
                 <div>
-                    <label className="block mb-2 font-medium">
+                    <label className="block text-sm font-medium mb-1">
                         Organization Name
                     </label>
 
@@ -88,13 +124,12 @@ function Organizations() {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Enter organization name"
-                        required
-                        className="w-full border border-slate-300 rounded-lg p-3"
+                        className="w-full border border-slate-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
                     />
                 </div>
 
                 <div>
-                    <label className="block mb-2 font-medium">
+                    <label className="block text-sm font-medium mb-1">
                         Organization Email
                     </label>
 
@@ -103,12 +138,12 @@ function Organizations() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="Enter organization email"
-                        className="w-full border border-slate-300 rounded-lg p-3"
+                        className="w-full border border-slate-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
                     />
                 </div>
 
                 <div>
-                    <label className="block mb-2 font-medium">
+                    <label className="block text-sm font-medium mb-1">
                         Organization Logo URL
                     </label>
 
@@ -117,89 +152,118 @@ function Organizations() {
                         value={logo}
                         onChange={(e) => setLogo(e.target.value)}
                         placeholder="Enter logo URL"
-                        className="w-full border border-slate-300 rounded-lg p-3"
+                        className="w-full border border-slate-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
                     />
                 </div>
 
                 {error && (
-                    <p className="text-red-600">{error}</p>
+                    <p className="text-red-600 text-sm">
+                        {error}
+                    </p>
                 )}
 
                 {success && (
-                    <p className="text-green-600">{success}</p>
+                    <p className="text-green-600 text-sm">
+                        {success}
+                    </p>
                 )}
 
                 <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-lg disabled:opacity-50"
                 >
                     {isLoading ? "Creating..." : "Create Organization"}
                 </button>
 
             </form>
-            
-            {/* Organization List */}
+        </div>
 
-<div className="mt-10">
+        {/* Organization List */}
+        <div>
 
-    <h2 className="text-xl font-bold text-slate-800 mb-5">
-        My Organizations
-    </h2>
+            <h2 className="text-xl font-semibold text-slate-800 mb-4">
+                My Organizations
+            </h2>
 
-    {isFetching && (
-        <p className="text-slate-500">
-            Loading organizations...
-        </p>
-    )}
-
-    {fetchError && (
-        <p className="text-red-600">
-            {fetchError}
-        </p>
-    )}
-
-    {!isFetching && !fetchError && organizations.length === 0 && (
-        <p className="text-slate-500">
-            No organizations found.
-        </p>
-    )}
-
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-
-        {organizations.map((organization) => (
-
-            <div
-                key={organization.id}
-                className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm"
-            >
-
-                <h3 className="text-lg font-bold text-slate-800">
-                    {organization.name}
-                </h3>
-
-                <p className="text-slate-500 mt-2">
-                    {organization.email || "No email available"}
+            {/* Selected Organization */}
+            {currentOrganization && (
+                <p className="text-green-600 mb-4 font-medium">
+                    Selected Organization: {currentOrganization.name}
                 </p>
+            )}
 
-                <div className="mt-4">
+            {isFetching && (
+                <p className="text-slate-500">
+                    Loading organizations...
+                </p>
+            )}
 
-                    <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm">
-                        {organization.role.replaceAll("_", " ")}
-                    </span>
+            {fetchError && (
+                <p className="text-red-600 mb-4">
+                    {fetchError}
+                </p>
+            )}
 
-                </div>
+            {!isFetching && organizations.length === 0 && !fetchError && (
+                <p className="text-slate-500">
+                    No organizations found. Create your first organization.
+                </p>
+            )}
+
+            {/* Organization Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+                {organizations.map((organization) => (
+
+                    <div
+                        key={organization.id}
+onClick={() => {
+    dispatch(setCurrentOrganization(organization));
+
+    localStorage.setItem(
+        "currentOrganizationId",
+        organization.id
+    );
+}}
+                        className={`bg-white border rounded-xl p-5 shadow-sm cursor-pointer transition
+                            ${
+                                currentOrganization?.id === organization.id
+                                    ? "border-blue-600 ring-2 ring-blue-200"
+                                    : "border-slate-200 hover:border-blue-400"
+                            }`}
+                    >
+
+                        <h3 className="text-lg font-bold text-slate-800">
+                            {organization.name}
+                        </h3>
+
+                        <p className="text-slate-500 mt-2">
+                            {organization.email || "No email available"}
+                        </p>
+
+                        <div className="mt-4">
+                            <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm">
+                                {organization.role.replaceAll("_", " ")}
+                            </span>
+                        </div>
+
+                        {currentOrganization?.id === organization.id && (
+                            <p className="text-green-600 text-sm mt-3 font-medium">
+                                Currently Selected
+                            </p>
+                        )}
+
+                    </div>
+
+                ))}
 
             </div>
 
-        ))}
+        </div>
 
     </div>
-
-</div>
-
-        </div>
-    );
+);
+ 
 }
-
 export default Organizations;
