@@ -42,6 +42,8 @@ organizationMemberSchema.index(
 
 const OrganizationMember = mongoose.model(
     "OrganizationMember",
-    organizationMemberSchema
+    organizationMemberSchema,
+    "organizationmembers"
 );
+
 export default OrganizationMember;

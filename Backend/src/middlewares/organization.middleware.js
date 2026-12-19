@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
-import OrganizationMember from "../models/organization.model.js";
+import OrganizationMember from "../models/organizationMember.model.js";
 
-const checkOrganizationMemberShip = async(req,res,next)=>{
+ const checkOrganizationMemberShip = async(req,res,next)=>{
     try{
         // organization id frontend se receive karega
         const organizationId = req.headers["x-organization-id"];
@@ -20,12 +20,21 @@ const checkOrganizationMemberShip = async(req,res,next)=>{
                 message:"Invalid Organization Id"
             })
         }
+        console.log("Logged-in User ID:", req.user._id);
+
+console.log("Requested Organization ID:", organizationId);
+
+console.log("Database Name:", OrganizationMember.db.name);
+console.log("Model Collection Name:", OrganizationMember.collection.name);
+
+console.log("Model Database:", OrganizationMember.db.name);
         // Check user membership in database
         const membership = await OrganizationMember.findOne({
             userId:req.user._id,
             organizationId:organizationId,
             status:"active"
         });
+        console.log("Found Membership:", membership);
         // If user is not active member
         if(!membership){
             return res.status(403).json({
@@ -33,6 +42,7 @@ const checkOrganizationMemberShip = async(req,res,next)=>{
                 message:"You are not an active member of this organization."
             });
         }
+        console.log("Found Membership:", membership);
         // store verified organization details in request
         req.organizationId = membership.organizationId;
         req.OrganizationMember= membership;
