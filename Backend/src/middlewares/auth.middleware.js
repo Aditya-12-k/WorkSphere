@@ -1,37 +1,48 @@
 import jwt from "jsonwebtoken";
 import User from "../models/user.model.js";
 
-const authenticatedUser = async (req,res,next)=>{
-    try{
-        const token = req.cookies.token
-        if(!token){
+const authenticatedUser = async (req, res, next) => {
+    try {
+        console.log("Received Cookies:", req.cookies);
+
+        const token = req.cookies.token;
+
+        if (!token) {
             return res.status(401).json({
-                success:false,
-                message:"Authenticated required.PLease login."
+                success: false,
+                message: "Authentication required. Please login."
             });
         }
-        // verify jwt 
+
+        // Verify JWT
         const decoded = jwt.verify(
             token,
             process.env.JWT_SECRET
         );
+
+        // Find logged-in user
         const user = await User.findById(decoded.userId);
-        if(!user){
+
+        if (!user) {
             return res.status(401).json({
-                success:false,
-                message:"User not found. Please login again."
+                success: false,
+                message: "User not found. Please login again."
             });
         }
-        // attach user to request
-        
 
+        // Attach user to request
         req.user = user;
+
         next();
-    }catch(error){
+
+    } catch (error) {
+        console.error("Authentication Error:", error.message);
+
         return res.status(401).json({
-            success:false,
-            message:"Invalid or expired token. please login again"
+            success: false,
+            message: "Invalid or expired token. Please login again."
         });
     }
-}
+};
+
 export default authenticatedUser;

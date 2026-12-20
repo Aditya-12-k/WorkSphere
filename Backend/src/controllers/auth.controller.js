@@ -65,12 +65,17 @@ export const loginUser = async(req,res)=>{
                 expiresIn:process.env.JWT_EXPIRES_IN || "7d"
             }
         );
-        res.cookie("token",token,{
-            httpOnly:true,
-            secure:process.env.NODE_ENV==="production",
-            sameSite:"lax",
-            maxAge:7*24*60*60*1000
-        });
+        console.log("JWT Generated:", Boolean(token));
+console.log("NODE_ENV:", process.env.NODE_ENV);
+
+res.cookie("token", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 7 * 24 * 60 * 60 * 1000
+});
+
+console.log("Set-Cookie Header:", res.getHeader("Set-Cookie"));
         return res.status(200).json({
             success:true,
             message:"Login successfull",

@@ -33,4 +33,18 @@ router.get(
 
     }
 );
+
+router.get(
+    "/employee-test",
+    authenticateUser,
+    checkOrganizationMemberShip,
+    authorizeRoles("employee"),
+    (req, res) => {
+        return res.status(200).json({
+            success: true,
+            message: "Employee access granted",
+            role: req.organizationRole
+        });
+    }
+);
 export default router;
