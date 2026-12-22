@@ -197,7 +197,7 @@ export const acceptInvitation = async(req,res)=>{
         }
         // check existing membership 
         const existingMembership = await OrganizationMember.findOne({
-            userId:"req.user._id",
+            userId:req.user._id,
             organizationId:invitation.organizationId,
             status:"active"
         });

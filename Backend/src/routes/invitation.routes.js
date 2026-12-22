@@ -6,7 +6,7 @@ import authorizeRoles from "../middlewares/role.middleware.js";
 import validate from "../middlewares/validate.middleware.js";
 
 import {
-    createInvitation
+    createInvitation,acceptInvitation
 } from "../controllers/invitation.controller.js";
 
 import {
@@ -23,6 +23,12 @@ router.post(
     createInvitationValidator,
     validate,
     createInvitation
+);
+// accept organization invitation
+router.post(
+    "/accept",
+    authenticateUser,
+    acceptInvitation
 );
 
 export default router;

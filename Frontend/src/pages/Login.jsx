@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useNavigate,useLocation } from "react-router-dom";
 import { loginUser } from "../redux/slices/authSlice";
 function Login() {
 
     const dispatch = useDispatch();
     const navigate = useNavigate();
-
+    const location = useLocation();
     const { isLoading, error } = useSelector(
         (state) => state.auth
     );
@@ -14,20 +14,31 @@ function Login() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
 
-    const handleLogin = async (e) => {
-        e.preventDefault();
+   const handleLogin = async (e) => {
+    e.preventDefault();
 
-        try {
-            await dispatch(
-                loginUser({ email, password })
-            ).unwrap();
+    try {
+        await dispatch(
+            loginUser({ email, password })
+        ).unwrap();
 
-            navigate("/");
+        // Get previous requested URL
+        const from = location.state?.from;
 
-        } catch (error) {
-            console.log("Login Error:", error);
+        // Redirect to previous page or Dashboard
+        if (from) {
+            navigate(
+                `${from.pathname}${from.search}${from.hash}`,
+                { replace: true }
+            );
+        } else {
+            navigate("/", { replace: true });
         }
-    };
+
+    } catch (error) {
+        console.log("Login Error:", error);
+    }
+};
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-slate-50">

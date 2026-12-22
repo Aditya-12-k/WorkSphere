@@ -1,4 +1,4 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 
 function ProtectedRoute() {
@@ -7,7 +7,9 @@ function ProtectedRoute() {
         (state) => state.auth
     );
 
-    // Authentication check complete hone ka wait
+    const location = useLocation();
+
+    // Wait for authentication check
     if (!isAuthChecked) {
         return (
             <div className="min-h-screen flex items-center justify-center">
@@ -16,12 +18,17 @@ function ProtectedRoute() {
         );
     }
 
-    // User authenticated nahi hai
+    // Redirect to login and preserve requested URL
     if (!isAuthenticated) {
-        return <Navigate to="/login" replace />;
+        return (
+            <Navigate
+                to="/login"
+                state={{ from: location }}
+                replace
+            />
+        );
     }
 
-    // User authenticated hai
     return <Outlet />;
 }
 

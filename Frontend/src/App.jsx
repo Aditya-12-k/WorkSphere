@@ -18,6 +18,10 @@ const Login = lazy(() => import("./pages/Login"));
 const Unauthorized = lazy(() => import("./pages/Unauthorized"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Organizations = lazy(()=>import("./pages/Organizations"));
+const AcceptInvitation = lazy(()=>
+    import("./pages/AcceptInvitation")
+);
+
 function App() {
     const dispatch = useDispatch();
     useEffect(()=>{
@@ -49,7 +53,12 @@ function App() {
 
     <Route element={<ProtectedRoute />}>
         <Route element={<MainLayout />}>
-
+<Route element={<ProtectedRoute />}>
+    <Route
+        path="/accept-invitation"
+        element={<AcceptInvitation />}
+    />
+</Route>
             <Route index element={<Dashboard />} />
 
             <Route path="employees" element={<Employees />} />
@@ -60,6 +69,7 @@ function App() {
 
             <Route path="tasks" element={<Tasks />} />
 <Route path="organizations" element={<Organizations />} />
+
         </Route>
     </Route>
 
