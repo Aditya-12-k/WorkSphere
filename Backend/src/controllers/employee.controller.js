@@ -106,3 +106,81 @@ export const updateEmployeeRole = async (req, res) => {
         });
     }
 };
+
+// update employee status
+// Update Employee Status
+export const updateEmployeeStatus = async (req, res) => {
+    try {
+
+        const { employeeId } = req.params;
+        const { status } = req.body;
+
+        // Allowed statuses
+        const allowedStatuses = [
+            "active",
+            "suspended"
+        ];
+
+        if (!allowedStatuses.includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid employee status"
+            });
+        }
+
+        // Find employee in current organization
+        const employee = await OrganizationMember.findOne({
+            userId: employeeId,
+            organizationId: req.organizationId,
+            status: { $in: ["active", "suspended"] }
+        });
+
+        if (!employee) {
+            return res.status(404).json({
+                success: false,
+                message: "Employee not found"
+            });
+        }
+
+        // Prevent changing own status
+        if (
+            employee.userId.toString() ===
+            req.user._id.toString()
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "You cannot change your own status"
+            });
+        }
+
+        // Protect Organization Admin
+        if (employee.role === "organization_admin") {
+            return res.status(403).json({
+                success: false,
+                message: "Organization Admin cannot be suspended"
+            });
+        }
+
+        // Update employee status
+        employee.status = status;
+
+        await employee.save();
+
+        return res.status(200).json({
+            success: true,
+            message: `Employee ${status} successfully`,
+            employee: {
+                id: employee.userId,
+                status: employee.status
+            }
+        });
+
+    } catch (error) {
+        console.error("Update Employee Status Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to update employee status"
+        });
+    }
+};
