@@ -1,5 +1,5 @@
+import "dotenv/config";
 import { google } from "googleapis";
-
 // OAuth2 Client
 const oauth2Client = new google.auth.OAuth2(
     process.env.GOOGLE_CLIENT_ID,
