@@ -10,7 +10,7 @@ dotenv.config();
 import authRoutes from "./src/routes/auth.routes.js";
 import organizationRoutes from "./src/routes/organization.routes.js";
 import invitationRoutes from "./src/routes/invitation.routes.js";
-
+import employeeRoutes from "./src/routes/employee.routes.js";
 const app = express();
 
 //security
@@ -40,6 +40,9 @@ app.get("/api/v1/health",(req,res)=>{
 app.use("/api/v1/auth",authRoutes);
 app.use("/api/v1/organizations",organizationRoutes);
 app.use("/api/v1/invitations", invitationRoutes);
+app.use("/api/v1/employees", employeeRoutes);
+
+
 // Server Port
 const PORT = process.env.PORT || 8000;
 
