@@ -184,3 +184,51 @@ export const updateEmployeeStatus = async (req, res) => {
         });
     }
 };
+
+
+// remove employee from organization
+export const removeEmployee = async(req,res)=>{
+    try{
+        const {employeeId} = req.params;
+        //find employee in current organziation
+        const employee = await OrganizationMember.findOne({
+            userId:employeeId,
+            organizationId:req.organizationId,
+            status:{$in:["active","suspended"]}
+        });
+        if(!employee){
+            return res.status(404).json({
+                success:false,
+                message:"Employee not found"
+            });
+        }
+        // Prevent removing yourself
+        if(employee.userId.toString()=== req.user._id.toString()){
+            return res.status(400).json({
+                success:false,
+                message:"You cannot remove yourself"
+            });
+        }
+        // Proctect Organization Admin
+        if(employee.role==="organization_admin"){
+            return res.status(403).json({
+                success:false,
+                message:"Organization Admin cannot be removed"
+            });
+        }
+        // remove organiization membership 
+        await OrganizationMember.deleteOne({
+            _id:employee.id
+        });
+        return res.status(200).json({
+            success:true,
+            message:"Employee removed successfully"
+        });
+    }catch(error){
+        console.error("Remove Employee Error:",error);
+        return res.status(500).json({
+            success:false,
+            message:"Failed to remove employee"
+        })
+    }
+}
