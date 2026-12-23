@@ -5,7 +5,7 @@ import checkOrganizationMembership from "../middlewares/organization.middleware.
 import authorizeRoles from "../middlewares/role.middleware.js";
 
 import {
-    getEmployees,updateEmployeeRole
+    getEmployees,updateEmployeeRole,updateEmployeeStatus
 } from "../controllers/employee.controller.js";
 
 const router = express.Router();
@@ -28,4 +28,11 @@ router.patch(
     updateEmployeeRole
 );
 
+//update Employee status
+router.patch("/:employeeId/status",
+    authenticateUser,
+    checkOrganizationMembership,
+    authorizeRoles("organization_admin"),
+    updateEmployeeStatus
+)
 export default router;

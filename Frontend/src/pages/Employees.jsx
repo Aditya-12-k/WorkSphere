@@ -73,7 +73,42 @@ function Employees() {
             );
         }
     };
+    // Update Employee Status
+const handleStatusChange = async (employeeId, newStatus) => {
+    try {
 
+        const response = await api.patch(
+            `/employees/${employeeId}/status`,
+            {
+                status: newStatus
+            }
+        );
+
+        // Update frontend state
+        setEmployees((previousEmployees) =>
+            previousEmployees.map((employee) =>
+                employee.id === employeeId
+                    ? {
+                        ...employee,
+                        status: response.data.employee.status
+                    }
+                    : employee
+            )
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Update Status Error:",
+            error.response?.data || error.message
+        );
+
+        alert(
+            error.response?.data?.message ||
+            "Failed to update employee status."
+        );
+    }
+};
     return (
         <div className="space-y-6">
 
@@ -125,6 +160,7 @@ function Employees() {
                                 <th className="p-4">Email</th>
                                 <th className="p-4">Role</th>
                                 <th className="p-4">Status</th>
+                                <th className="p-4">Action</th>
                             </tr>
                         </thead>
 
@@ -186,12 +222,49 @@ function Employees() {
                                                 {employee.status}
                                             </span>
                                         </td>
+                                        {/* Status Column */}
+
+
+{/* Action Column */}
+<td className="p-4">
+
+    {employee.role === "organization_admin" ? (
+
+        <span className="text-slate-400 text-sm">
+            Not Available
+        </span>
+
+    ) : (
+
+        <button
+            onClick={() =>
+                handleStatusChange(
+                    employee.id,
+                    employee.status === "active"
+                        ? "suspended"
+                        : "active"
+                )
+            }
+            className={`px-4 py-2 rounded-lg text-sm font-medium ${
+                employee.status === "active"
+                    ? "bg-red-100 text-red-700 hover:bg-red-200"
+                    : "bg-green-100 text-green-700 hover:bg-green-200"
+            }`}
+        >
+            {employee.status === "active"
+                ? "Suspend"
+                : "Activate"}
+        </button>
+
+    )}
+
+</td>
                                     </tr>
                                 ))
                             ) : (
                                 <tr>
                                     <td
-                                        colSpan="4"
+                                        colSpan="5"
                                         className="p-6 text-center text-slate-500"
                                     >
                                         No employees found.
