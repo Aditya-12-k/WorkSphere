@@ -70,5 +70,50 @@ export const getProjects = async(req,res)=>{
         .populate("projectManager", "name email")
         .populate("assignedEmployees","name email")
         .sort({createdAt:-1});
+        return res.status(200).json({
+            success:true,
+            count:projects.length,
+            projects
+        })
+    }catch(error){
+        console.error("Get Projects error:",error);
+        return res.status(500).json({
+          success:false,
+          message:"Failed to fetch projects"  
+        })
+    }
+}
+
+// get single project details
+export const getprojectById = async(req,res)=>{
+    try{
+        const {projectId} = req.params;
+        
+        // find project inside current organization
+        const project  = await Project.findOne({
+            _id:projectId,
+            organizationId:req.organizationId
+        })
+        .populate("createdBy","name email")
+        .populate("projectManager", "name email")
+        .populate("assignedEmployees","name email")
+
+        // check project exist 
+        if(!project){
+            return res.status(404).json({
+                success:false,
+                message:"Project not found"
+            });
+        }
+        return res.status(200).json({
+            success:true,
+            project
+        })
+    }catch(error){
+        console.error("Get Project Error:",error );
+        return res.status(500).json({
+            success:false,
+            message:"failed to fetch project"
+        });
     }
 }

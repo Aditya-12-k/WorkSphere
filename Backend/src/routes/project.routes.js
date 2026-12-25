@@ -1,6 +1,6 @@
 import express from "express";
 
-import { createProject } from "../controllers/project.controller.js";
+import { createProject,getProjects } from "../controllers/project.controller.js";
 
 import authenticateUser from "../middlewares/auth.middleware.js";
 
@@ -16,4 +16,9 @@ router.post("/",authenticateUser,
     authorizeRoles("organization_admin"),
     createProject
 );
+router.get("/",
+    authenticateUser,
+    checkOrganizationMembership,
+    getProjects
+)
 export default router;
