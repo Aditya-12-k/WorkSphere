@@ -1,12 +1,15 @@
 import express from "express";
 
-import { createProject,getProjects } from "../controllers/project.controller.js";
+import { createProject,getProjects,getprojectById,
+    updateProject
+ } from "../controllers/project.controller.js";
 
 import authenticateUser from "../middlewares/auth.middleware.js";
 
 import checkOrganizationMembership from "../middlewares/organization.middleware.js";
 
 import authorizeRoles from "../middlewares/role.middleware.js";
+import { auth } from "googleapis/build/src/apis/abusiveexperiencereport/index.js";
 
 const router = express.Router();
 
@@ -20,5 +23,20 @@ router.get("/",
     authenticateUser,
     checkOrganizationMembership,
     getProjects
+)
+
+// get single project details
+router.get("/:projectId",
+    authenticateUser,
+    checkOrganizationMembership,
+    getprojectById
+);
+
+// update Project
+router.patch("/:projectId",
+    authenticateUser,
+    checkOrganizationMembership,
+    authorizeRoles("organization_admin"),
+    updateProject
 )
 export default router;

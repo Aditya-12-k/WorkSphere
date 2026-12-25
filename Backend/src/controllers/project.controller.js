@@ -1,5 +1,6 @@
 import Project from "../models/project.model.js";
 import OrganizationMember from "../models/organizationMember.model.js";
+import { startSession } from "mongoose";
 
 // create project 
 export const createProject = async(req,res)=>{
@@ -117,3 +118,123 @@ export const getprojectById = async(req,res)=>{
         });
     }
 }
+
+// update project 
+// Update Project
+export const updateProject = async (req, res) => {
+    try {
+
+        const { projectId } = req.params;
+
+        const {
+            name,
+            description,
+            startDate,
+            dueDate
+        } = req.body;
+
+        // Check whether any field is provided
+        if (
+            name === undefined &&
+            description === undefined &&
+            startDate === undefined &&
+            dueDate === undefined
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "At least one field is required to update"
+            });
+        }
+
+        // Find project inside current organization
+        const project = await Project.findOne({
+            _id: projectId,
+            organizationId: req.organizationId
+        });
+
+        if (!project) {
+            return res.status(404).json({
+                success: false,
+                message: "Project not found"
+            });
+        }
+
+        // Update Project Name
+        if (name !== undefined) {
+            if (!name.trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Project name cannot be empty"
+                });
+            }
+
+            project.name = name.trim();
+        }
+
+        // Update Description
+        if (description !== undefined) {
+            if (!description.trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Project description cannot be empty"
+                });
+            }
+
+            project.description = description.trim();
+        }
+
+        // Update Start Date
+        if (startDate !== undefined) {
+            const newStartDate = new Date(startDate);
+
+            if (Number.isNaN(newStartDate.getTime())) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid start date"
+                });
+            }
+
+            project.startDate = newStartDate;
+        }
+
+        // Update Due Date
+        if (dueDate !== undefined) {
+            const newDueDate = new Date(dueDate);
+
+            if (Number.isNaN(newDueDate.getTime())) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid due date"
+                });
+            }
+
+            project.dueDate = newDueDate;
+        }
+
+        // Validate Project Dates
+        if (project.dueDate < project.startDate) {
+            return res.status(400).json({
+                success: false,
+                message: "Due date cannot be before start date"
+            });
+        }
+
+        // Save Updated Project
+        await project.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Project updated successfully",
+            project
+        });
+
+    } catch (error) {
+
+        console.error("Update Project Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to update project"
+        });
+    }
+};
