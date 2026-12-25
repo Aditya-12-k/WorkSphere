@@ -238,3 +238,92 @@ export const updateProject = async (req, res) => {
         });
     }
 };
+
+// Delete Project
+export const deleteProject = async(req,res)=>{
+    try{
+        const {projectId} = req.params;
+
+        // find and delete project from current organization
+        const project = await Project.findOneAndDelete({
+            _id:projectId,
+            organizationId:req.organizationId
+        });
+        // check Project exist
+        if(!project){
+            return res.status(404).json({
+                success:false,
+                message:"Project not found"
+            });
+        }
+        return res.status(200).json({
+            success:true,
+            message:"Project deleted successfully"
+        });
+    }catch(error){
+        console.error("delete Project error:",error);
+        return res.status(500).json({
+            success:false,
+            message:"failed to delete project"
+        });
+    }
+}
+
+// assign Project Manager
+export const assignProjectManager = async(req,res)=>{
+    try{
+        const {projectId} = req.params;
+        const {projectManagerId} = req.body;
+
+        // validate Required field
+        if(!projectManagerId){
+            return res.status(400).json({
+                success:false,
+                message:"Proejct Manager ID is required"
+            });
+
+        }
+        // find Project Manager
+        const manager = await OrganizationMember.findOne({
+            userId:projectManagerId,
+            organizationId:req.organizationId,
+            role:"project_manager",
+            status:"active"
+        });
+        // check Valid Project Manager
+        if(!manager){
+            return res.status(400).json({
+                success:false,
+                message:"User is not an active Project Manager of this organization"
+            })
+        }
+        // find Project
+        const project = await Project.findOne({
+            _id:projectId,
+            organizationId:req.organizationId
+        });
+        if(!project){
+            return res.status(404).json({
+                success:false,
+                message:"Project not  found"
+            });
+        }
+        // Assign project manager
+        project.projectManager = projectManagerId;
+        await project.save();
+        //populate project manager details
+        await project.populate("projectManager","name email");
+        return res.status(200).json({
+            success:true,
+            message:"project Manager assigned successfully",
+            project
+        });
+
+    }catch(error){
+        console.error("Assign Project Manager error:",error);
+        return res.status(500).json({
+            success:false,
+            message:"Failed to assign proejct manager"
+        })
+    }
+}
