@@ -1,4 +1,4 @@
-import Project from "../models/project.model";
+import Project from "../models/project.model.js";
 import OrganizationMember from "../models/organizationMember.model.js";
 
 // create project 
@@ -11,7 +11,7 @@ export const createProject = async(req,res)=>{
             dueDate
         } = req.body;
         // validate required fields
-        if(!name || !description || !startDate || !durDate){
+        if(!name || !description || !startDate || !dueDate){
             return res.status(400).json({
                 success:false,
                 message:"All required fileds must be provided"
@@ -57,4 +57,18 @@ export const createProject = async(req,res)=>{
         success:false,
         message:"Failed to create project"
     });
+}
+
+// get all projects 
+export const getProjects = async(req,res)=>{
+    try{
+        // find projects of current organization only
+        const projects = await Project.find({
+            organizationId:req.organizationId
+        })
+        .populate("createdBy", "name email")
+        .populate("projectManager", "name email")
+        .populate("assignedEmployees","name email")
+        .sort({createdAt:-1});
+    }
 }

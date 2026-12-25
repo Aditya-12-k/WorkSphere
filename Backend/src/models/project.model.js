@@ -34,7 +34,7 @@ const projectSchema = new mongoose.Schema({
     // assigned employess
     assignedEmployees:[
         {
-            types:mongoose.Schema.Types.ObjectId,
+            type:mongoose.Schema.Types.ObjectId,
             ref:"User"
         }
     ],
