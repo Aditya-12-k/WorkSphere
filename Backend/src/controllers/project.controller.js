@@ -420,60 +420,71 @@ export const assignEmployees = async (req, res) => {
 };
 
 // update project status
-export const updateProjectStatus = async(req,res)=>{
-    try{
-        const {projectId} = req.params;
-        const {status} = req.body;
+// Update Project Status
+export const updateProjectStatus = async (req, res) => {
+    try {
+        const { projectId } = req.params;
+        const { status } = req.body;
+
         // Allowed project statuses
-        const allowedstatuses = [
+        const allowedStatuses = [
             "pending",
             "in_progress",
+            "completed",
             "on_hold",
             "cancelled"
         ];
-        // validate status
-        if(!allowedstatuses.includes(status)){
+
+        // Validate status
+        if (!allowedStatuses.includes(status)) {
             return res.status(400).json({
-                success:false,
-                message:"Invalid project status"
+                success: false,
+                message: "Invalid project status"
             });
         }
-        // find project in current organization
+
+        // Find project in current organization
         const project = await Project.findOne({
-            _id:projectId,
-            organizationId:req.organizationId
+            _id: projectId,
+            organizationId: req.organizationId
         });
-        if(!project){
+
+        if (!project) {
             return res.status(404).json({
-                success:false,
-                message:"Project not found"
+                success: false,
+                message: "Project not found"
             });
         }
-        // update status
+
+        // Update status
         project.status = status;
-        
-        //update completedAt
-        if(status==="completed"){
+
+        // Update completedAt
+        if (status === "completed") {
             project.completedAt = new Date();
-        }else{
+        } else {
             project.completedAt = null;
         }
+
         await project.save();
+
         return res.status(200).json({
-            success:true,
-            message:"Project status uppdate successfully",
-            project:{
-                id:project._id,
-                name:project.name,
-                status:project.status,
-                completedAt:project.completedAt
+            success: true,
+            message: "Project status updated successfully",
+            project: {
+                id: project._id,
+                name: project.name,
+                status: project.status,
+                completedAt: project.completedAt
             }
         });
-    }catch(error){
-        console.error("Update Project status Error:",error);
+
+    } catch (error) {
+        console.error("Update Project Status Error:", error);
+
         return res.status(500).json({
-            success:false,
-            message:"Failed to update project status"
+            success: false,
+            message: "Failed to update project status"
         });
     }
-}
+};
