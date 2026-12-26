@@ -1,6 +1,6 @@
 import Project from "../models/project.model.js";
 import OrganizationMember from "../models/organizationMember.model.js";
-import { startSession } from "mongoose";
+import mongoose, { startSession } from "mongoose";
 
 // create project 
 export const createProject = async(req,res)=>{
@@ -325,5 +325,155 @@ export const assignProjectManager = async(req,res)=>{
             success:false,
             message:"Failed to assign proejct manager"
         })
+    }
+}
+
+// assign employees to project
+// Assign Employees to Project
+export const assignEmployees = async (req, res) => {
+    try {
+        const { projectId } = req.params;
+        const { employeeIds } = req.body;
+
+        // Check employeeIds
+        if (!Array.isArray(employeeIds) || employeeIds.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide employee IDs"
+            });
+        }
+
+        // Validate employee IDs
+        const invalidIds = employeeIds.some(
+            id => !mongoose.Types.ObjectId.isValid(id)
+        );
+
+        if (invalidIds) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid employee ID"
+            });
+        }
+
+        // Find project in current organization
+        const project = await Project.findOne({
+            _id: projectId,
+            organizationId: req.organizationId
+        });
+
+        if (!project) {
+            return res.status(404).json({
+                success: false,
+                message: "Project not found"
+            });
+        }
+
+        // Find active employees of current organization
+        const employees = await OrganizationMember.find({
+    userId: { $in: employeeIds },
+    organizationId: req.organizationId,
+    role: { $in: ["employee", "project_manager"] },
+    status: "active"
+});
+
+        // Check whether all IDs belong to active employees
+        const validEmployeeIds = employees.map(
+            employee => employee.userId.toString()
+        );
+
+        const allEmployeesValid = employeeIds.every(
+            id => validEmployeeIds.includes(id)
+        );
+
+        if (!allEmployeesValid) {
+            return res.status(400).json({
+                success: false,
+                message: "Some employees are invalid or inactive"
+            });
+        }
+
+        // Add employees without creating duplicates
+        project.assignedEmployees.addToSet(...employeeIds);
+
+        await project.save();
+
+        // Populate employee details
+        await project.populate(
+            "assignedEmployees",
+            "name email"
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Employees assigned successfully",
+            project
+        });
+
+    } catch (error) {
+        console.error("Assign Employees Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to assign employees"
+        });
+    }
+};
+
+// update project status
+export const updateProjectStatus = async(req,res)=>{
+    try{
+        const {projectId} = req.params;
+        const {status} = req.body;
+        // Allowed project statuses
+        const allowedstatuses = [
+            "pending",
+            "in_progress",
+            "on_hold",
+            "cancelled"
+        ];
+        // validate status
+        if(!allowedstatuses.includes(status)){
+            return res.status(400).json({
+                success:false,
+                message:"Invalid project status"
+            });
+        }
+        // find project in current organization
+        const project = await Project.findOne({
+            _id:projectId,
+            organizationId:req.organizationId
+        });
+        if(!project){
+            return res.status(404).json({
+                success:false,
+                message:"Project not found"
+            });
+        }
+        // update status
+        project.status = status;
+        
+        //update completedAt
+        if(status==="completed"){
+            project.completedAt = new Date();
+        }else{
+            project.completedAt = null;
+        }
+        await project.save();
+        return res.status(200).json({
+            success:true,
+            message:"Project status uppdate successfully",
+            project:{
+                id:project._id,
+                name:project.name,
+                status:project.status,
+                completedAt:project.completedAt
+            }
+        });
+    }catch(error){
+        console.error("Update Project status Error:",error);
+        return res.status(500).json({
+            success:false,
+            message:"Failed to update project status"
+        });
     }
 }

@@ -1,7 +1,7 @@
 import express from "express";
 
 import { createProject,getProjects,getprojectById,
-    updateProject, deleteProject,assignProjectManager
+    updateProject, deleteProject,assignProjectManager,assignEmployees
  } from "../controllers/project.controller.js";
 
 import authenticateUser from "../middlewares/auth.middleware.js";
@@ -56,5 +56,13 @@ router.patch(
     checkOrganizationMembership,
     authorizeRoles("organization_admin"),
     assignProjectManager
+);
+
+router.patch(
+    "/:projectId/employees",
+    authenticateUser,
+    checkOrganizationMembership,
+    authorizeRoles("organization_admin", "project_manager"),
+    assignEmployees
 );
 export default router;
