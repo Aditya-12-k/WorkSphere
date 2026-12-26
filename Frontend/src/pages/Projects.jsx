@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 import api from "../services/api";
+import AssignEmployeesModal from "../components/projects/AssignEmployeesModal";
+import CreateProjectModal from "../components/projects/CreateProjectModal";
+import AssignManagerModal from "../components/projects/AssignManagerModal";
+import ProjectCard from "../components/projects/ProjectCard";
 
 function Projects() {
 
@@ -30,7 +34,7 @@ const [organizationEmployees, setOrganizationEmployees] = useState([]);
 const [isLoadingEmployees, setIsLoadingEmployees] = useState(false);
 
 const [employeeError, setEmployeeError] = useState("");
-
+const [isAssigningEmployees, setIsAssigningEmployees] = useState(false);
 
 const [name, setName] = useState("");
 const [description, setDescription] = useState("");
@@ -184,7 +188,44 @@ const handleAssignManager = async () => {
 
     }
 };
+const handleAssignEmployees = async () => {
 
+    try {
+
+        setIsAssigningEmployees(true);
+        setEmployeeError("");
+
+        // Assign Employees API
+        const response = await api.patch(
+            `/projects/${selectedProject._id}/employees`,
+            {
+                employeeIds: selectedEmployees
+            }
+        );
+
+        console.log("Employees Assigned:", response.data);
+
+        // Close modal
+        setIsEmployeeModalOpen(false);
+
+        // Refresh projects
+        await fetchProjects();
+
+    } catch (error) {
+
+        console.error("Assign Employees Error:", error);
+
+        setEmployeeError(
+            error.response?.data?.message ||
+            "Failed to assign employees."
+        );
+
+    } finally {
+
+        setIsAssigningEmployees(false);
+
+    }
+};
     const handleCreateProject = async(e)=>{
         e.preventDefault();
         try{
@@ -277,426 +318,61 @@ const handleAssignManager = async () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
 
                     {projects.map((project) => (
-
-                        <div
-                            key={project._id}
-                            className="bg-white p-5 rounded-xl shadow-sm border border-slate-200"
-                        >
-
-                            <h2 className="text-lg font-semibold text-slate-800">
-                                {project.name}
-                            </h2>
-
-                            <p className="text-sm text-slate-500 mt-2">
-                                {project.description}
-                            </p>
-
-                            <div className="mt-4">
-
-                                <span className="text-sm text-slate-500">
-                                    Status:
-                                </span>
-
-                                <span className="ml-2 px-3 py-1 rounded-full text-xs bg-blue-100 text-blue-700">
-                                    {project.status}
-                                </span>
-
-                            </div>
-
-                            <div className="mt-4 text-sm text-slate-500">
-                                <p>
-                                    Project Manager:{" "}
-                                    {project.projectManager?.name || "Not Assigned"}
-                                </p>
-
-                                <p className="mt-1">
-                                    Due Date:{" "}
-                                    {project.dueDate
-                                        ? new Date(project.dueDate).toLocaleDateString()
-                                        : "Not Set"}
-                                </p>
-                            </div>
-<button
-    onClick={() => openManagerModal(project)}
-    className="mt-4 w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg"
->
-    Assign Manager
-</button>
-
-<button
-    onClick={() => openEmployeeModal(project)}
-    className="mt-2 w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg"
->
-    Assign Employees
-</button>
-
-                        </div>
-
+<ProjectCard
+    key={project._id}
+    project={project}
+    onAssignManager={openManagerModal}
+    onAssignEmployees={openEmployeeModal}
+/>
+                      
                     ))}
 
                 </div>
 
             )}
             {/* Create Project Modal */}
-{isModalOpen && (
-
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-
-        <div className="bg-white w-full max-w-lg p-6 rounded-xl shadow-lg">
-
-            <div className="flex justify-between items-center mb-5">
-
-                <h2 className="text-xl font-bold text-slate-800">
-                    Create New Project
-                </h2>
-
-                <button
-                    onClick={() => setIsModalOpen(false)}
-                    className="text-slate-500 hover:text-red-500 text-xl"
-                >
-                    ✕
-                </button>
-
-            </div>
-<form onSubmit={handleCreateProject} className="space-y-4">
-    {createError && (
-    <p className="text-red-500 text-sm mb-3">
-        {createError}
-    </p>
-)}
-
-    {/* Project Name */}
-    <div>
-        <label className="block text-sm font-medium mb-1">
-            Project Name
-        </label>
-
-        <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Enter project name"
-            className="w-full border border-slate-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
-            required
-        />
-    </div>
-
-    {/* Description */}
-    <div>
-        <label className="block text-sm font-medium mb-1">
-            Description
-        </label>
-
-        <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Enter project description"
-            rows="3"
-            className="w-full border border-slate-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
-            required
-        />
-    </div>
-
-    {/* Start Date */}
-    <div>
-        <label className="block text-sm font-medium mb-1">
-            Start Date
-        </label>
-
-        <input
-            type="date"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            className="w-full border border-slate-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
-            required
-        />
-    </div>
-
-    {/* Due Date */}
-    <div>
-        <label className="block text-sm font-medium mb-1">
-            Due Date
-        </label>
-
-        <input
-            type="date"
-            value={dueDate}
-            onChange={(e) => setDueDate(e.target.value)}
-            min={startDate || undefined}
-            className="w-full border border-slate-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
-            required
-        />
-    </div>
-
-    <div className="flex justify-end gap-3 pt-3">
-
-        <button
-            type="button"
-            onClick={() => setIsModalOpen(false)}
-            className="bg-slate-200 hover:bg-slate-300 px-4 py-2 rounded-lg"
-        >
-            Cancel
-        </button>
-
-<button
-    type="submit"
-    disabled={isCreating}
-    className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white px-4 py-2 rounded-lg"
->
-    {isCreating ? "Creating..." : "Create Project"}
-</button>
-
-    </div>
-
-</form>
-
-            <div className="flex justify-end mt-6">
-
-                <button
-                    onClick={() => setIsModalOpen(false)}
-                    className="bg-slate-200 hover:bg-slate-300 px-4 py-2 rounded-lg"
-                >
-                    Close
-                </button>
-
-            </div>
-
-        </div>
-
-    </div>
-
-)}
+{/* Create Project Modal */}
+<CreateProjectModal
+    isOpen={isModalOpen}
+    onClose={() => setIsModalOpen(false)}
+    name={name}
+    setName={setName}
+    description={description}
+    setDescription={setDescription}
+    startDate={startDate}
+    setStartDate={setStartDate}
+    dueDate={dueDate}
+    setDueDate={setDueDate}
+    isCreating={isCreating}
+    createError={createError}
+    onSubmit={handleCreateProject}
+/>
 {/* Assign Manager Modal */}
-{isManagerModalOpen && (
-
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-
-        <div className="bg-white w-full max-w-md p-6 rounded-xl shadow-lg">
-
-            <div className="flex justify-between items-center mb-5">
-
-                <h2 className="text-xl font-bold text-slate-800">
-                    Assign Project Manager
-                </h2>
-
-                <button
-                    onClick={() => setIsManagerModalOpen(false)}
-                    className="text-slate-500 hover:text-red-500 text-xl"
-                >
-                    ✕
-                </button>
-
-            </div>
-
-            <p className="text-sm text-slate-500 mb-4">
-                Project: {selectedProject?.name}
-            </p>
-
-            {isLoadingManagers && (
-                <p className="text-blue-600">
-                    Loading project managers...
-                </p>
-            )}
-
-            {managerError && (
-                <p className="text-red-500 text-sm">
-                    {managerError}
-                </p>
-            )}
-
-            {!isLoadingManagers && !managerError && managers.length === 0 && (
-                <p className="text-slate-500">
-                    No project managers found.
-                </p>
-            )}
-
-            {!isLoadingManagers && managers.length > 0 && (
-
-                <div>
-                    <label className="block text-sm font-medium mb-2">
-                        Select Project Manager
-                    </label>
-
-                    <select
-                        value={selectedManagerId}
-                        onChange={(e) => setSelectedManagerId(e.target.value)}
-                        className="w-full border border-slate-300 rounded-lg px-3 py-2"
-                    >
-
-                        <option value="">
-                            Select Manager
-                        </option>
-
-                        {managers.map((manager) => (
-
-                            <option
-                                key={manager.id}
-                                value={manager.id}
-                            >
-                                {manager.name} 
-                            </option>
-
-                        ))}
-
-                    </select>
-                </div>
-
-            )}
-
-            <div className="flex justify-end gap-3 mt-6">
-
-                <button
-                    onClick={() => setIsManagerModalOpen(false)}
-                    className="bg-slate-200 hover:bg-slate-300 px-4 py-2 rounded-lg"
-                >
-                    Cancel
-                </button>
-
-            <button
-    onClick={handleAssignManager}
-    disabled={
-        !selectedManagerId ||
-        isLoadingManagers ||
-        isAssigningManager
-    }
-    className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white px-4 py-2 rounded-lg"
->
-    {isAssigningManager ? "Assigning..." : "Assign Manager"}
-</button>
-
-            </div>
-
-        </div>
-
-    </div>
-
-)}
+{/* Assign Manager Modal */}
+<AssignManagerModal
+    isOpen={isManagerModalOpen}
+    onClose={() => setIsManagerModalOpen(false)}
+    project={selectedProject}
+    managers={managers}
+    isLoading={isLoadingManagers}
+    error={managerError}
+    selectedManagerId={selectedManagerId}
+    setSelectedManagerId={setSelectedManagerId}
+    isAssigning={isAssigningManager}
+    onAssign={handleAssignManager}
+/>
 {/* Assign Employees Modal */}
-{isEmployeeModalOpen && (
+<AssignEmployeesModal
+    isOpen={isEmployeeModalOpen}
+    onClose={() => setIsEmployeeModalOpen(false)}
+    project={selectedProject}
+    employees={organizationEmployees}
+    isLoading={isLoadingEmployees}
+    error={employeeError}
+    selectedEmployees={selectedEmployees}
+    setSelectedEmployees={setSelectedEmployees}
+/>
 
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-
-        <div className="bg-white w-full max-w-md p-6 rounded-xl shadow-lg">
-
-            <div className="flex justify-between items-center mb-5">
-
-                <h2 className="text-xl font-bold text-slate-800">
-                    Assign Employees
-                </h2>
-
-                <button
-                    onClick={() => setIsEmployeeModalOpen(false)}
-                    className="text-slate-500 hover:text-red-500 text-xl"
-                >
-                    ✕
-                </button>
-
-            </div>
-
-            <p className="text-sm text-slate-500 mb-4">
-                Project: {selectedProject?.name}
-            </p>
-
-            {isLoadingEmployees && (
-                <p className="text-blue-600">
-                    Loading employees...
-                </p>
-            )}
-
-            {employeeError && (
-                <p className="text-red-500 text-sm">
-                    {employeeError}
-                </p>
-            )}
-
-            {!isLoadingEmployees &&
-                !employeeError &&
-                organizationEmployees.length === 0 && (
-                    <p className="text-slate-500">
-                        No employees found.
-                    </p>
-                )
-            }
-
-            {!isLoadingEmployees &&
-                !employeeError &&
-                organizationEmployees.length > 0 && (
-
-                    <div className="space-y-3 max-h-60 overflow-y-auto">
-
-                        {organizationEmployees.map((employee) => (
-
-                            <label
-                                key={employee.id}
-                                className="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-slate-50"
-                            >
-
-                                <input
-                                    type="checkbox"
-                                    checked={selectedEmployees.includes(employee.id)}
-                                    onChange={(e) => {
-
-                                        if (e.target.checked) {
-
-                                            setSelectedEmployees((prev) => [
-                                                ...prev,
-                                                employee.id
-                                            ]);
-
-                                        } else {
-
-                                            setSelectedEmployees((prev) =>
-                                                prev.filter(
-                                                    (id) => id !== employee.id
-                                                )
-                                            );
-
-                                        }
-
-                                    }}
-                                />
-
-                                <div>
-                                    <p className="font-medium text-slate-800">
-                                        {employee.name}
-                                    </p>
-
-                                    <p className="text-xs text-slate-500">
-                                        {employee.role.replace("_", " ")}
-                                    </p>
-                                </div>
-
-                            </label>
-
-                        ))}
-
-                    </div>
-                )
-            }
-
-            <div className="flex justify-end gap-3 mt-6">
-
-               <button
-    onClick={() => setIsEmployeeModalOpen(false)}
-    className="bg-slate-200 hover:bg-slate-300 px-4 py-2 rounded-lg"
->
-    Cancel
-</button>
-
-<button
-    disabled={isLoadingEmployees || selectedEmployees.length === 0}
-    className="bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-300 text-white px-4 py-2 rounded-lg"
->
-    Assign Employees
-</button>
-
-            </div>
-
-        </div>
-
-    </div>
-
-)}
         </div>
     );
 }
