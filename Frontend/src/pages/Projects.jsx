@@ -5,6 +5,7 @@ import CreateProjectModal from "../components/projects/CreateProjectModal";
 import AssignManagerModal from "../components/projects/AssignManagerModal";
 import ProjectCard from "../components/projects/ProjectCard";
 import EditProjectModal from "../components/projects/EditProjectModal";
+import DeleteProjectModal from "../components/projects/DeleteProjectModal";
 function Projects() {
 
     // Projects store karne ke liye state
@@ -54,7 +55,10 @@ const [editDueDate, setEditDueDate] = useState("");
 const [isUpdatingProject, setIsUpdatingProject] = useState(false);
 const [editError, setEditError] = useState("");
 
-
+// Delete Project States
+const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+const [isDeletingProject, setIsDeletingProject] = useState(false);
+const [deleteError, setDeleteError] = useState("");
 
 
 const [isCreating,setIscreating] = useState(false);
@@ -196,6 +200,59 @@ const openEditModal = (project) => {
     // Modal open karo
     setIsEditModalOpen(true);
 };
+
+// Open Delete Confirmation Modal
+const openDeleteModal = (project) => {
+
+    setSelectedProject(project);
+
+    setDeleteError("");
+
+    setIsDeleteModalOpen(true);
+
+};
+
+// Delete Project API
+const handleDeleteProject = async () => {
+
+    try {
+
+        setIsDeletingProject(true);
+        setDeleteError("");
+
+        // Backend Delete API
+        const response = await api.delete(
+            `/projects/${selectedProject._id}`
+        );
+
+        console.log("Project Deleted:", response.data);
+
+        // Close Delete Modal
+        setIsDeleteModalOpen(false);
+
+        // Clear selected project
+        setSelectedProject(null);
+
+        // Refresh Projects List
+        await fetchProjects();
+
+    } catch (error) {
+
+        console.error("Delete Project Error:", error);
+
+        setDeleteError(
+            error.response?.data?.message ||
+            "Failed to delete project."
+        );
+
+    } finally {
+
+        setIsDeletingProject(false);
+
+    }
+};
+
+
 const handleAssignManager = async () => {
 
     try {
@@ -443,6 +500,7 @@ const handleUpdateProject = async (e) => {
     onUpdateStatus={handleUpdateStatus}
     isUpdatingStatus={isUpdatingStatus}
     onEditProject={openEditModal}
+    onDeleteProject={openDeleteModal}
 />
                       
                     ))}
@@ -511,7 +569,15 @@ const handleUpdateProject = async (e) => {
     isUpdating={isUpdatingProject}
     error={editError}
 />
-
+{/* Delete Project Modal */}
+<DeleteProjectModal
+    isOpen={isDeleteModalOpen}
+    project={selectedProject}
+    onClose={() => setIsDeleteModalOpen(false)}
+    onConfirm={handleDeleteProject}
+    isDeleting={isDeletingProject}
+    error={deleteError}
+/>
         </div>
     );
 }
