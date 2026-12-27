@@ -42,7 +42,39 @@ function ProjectCard({
                 </p>
 
             </div>
+{/* Assigned Employees */}
+<div className="mt-4">
 
+    <p className="text-sm font-medium text-slate-700">
+        Assigned Employees ({project.assignedEmployees?.length || 0})
+    </p>
+
+    {project.assignedEmployees?.length > 0 ? (
+
+        <div className="flex flex-wrap gap-2 mt-2">
+
+            {project.assignedEmployees.map((employee, index) => (
+
+                <span
+                    key={employee._id || employee.id || index}
+                    className="px-3 py-1 text-xs bg-emerald-100 text-emerald-700 rounded-full"
+                >
+                    {employee.name}
+                </span>
+
+            ))}
+
+        </div>
+
+    ) : (
+
+        <p className="text-sm text-slate-400 mt-2">
+            No employees assigned
+        </p>
+
+    )}
+
+</div>
             <button
                 onClick={() => onAssignManager(project)}
                 className="mt-4 w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg"
