@@ -98,3 +98,50 @@ export const createTask = async(req,res)=>{
         });
     }
 }
+
+// get all task of current organization
+export const getTasks = async(req,res)=>{
+    try{
+        const tasks = await Task.find({
+            organizationId:req.organizationId
+        })
+        .populate("projectId","name")
+        .populate("assignedTo","name email")
+        .populate("createdBy","name email")
+        .sort({createdAt:-1});
+        return res.status(200).json({
+            success:true,
+            count:tasks.length,
+            tasks
+        });
+
+    }catch(error){
+        console.error("Get Tasks error:",error);
+        return res.status(500).json({
+            success:false,
+            message:"Internal server Error"
+        });
+    }
+}
+
+// get a single task by Id
+export const getTaskById =  async(req,res)=>{
+    try{
+        const {taskId} = req.params;
+        //1)validate task Id
+        if(!mongoose.Types.ObjectId.isValid(taskId)){
+            return res.status(400).json({
+                success:false,
+                message:"Invalid task Id"
+            })
+        }
+        //2) find task in current organization
+        const task = await OrganizationMember.findOne({
+            _id:taskId,
+            organizationId:req.organizationId
+        })
+        .populate("projectId","name")
+        .populate("assignedTo","name email")
+        .populate("createdBy","name email");
+    }
+}
