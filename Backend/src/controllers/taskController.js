@@ -307,3 +307,67 @@ export const deleteTask = async (req, res) => {
         });
     }
 };
+
+// assign task to an employee
+export const assignTask = async(req,res)=>{
+    try{
+        const {taskId} = req.params;
+        const {assignedTo} = req.body;
+        // 1) validate taskId
+        if(!mongoose.Types.ObjectId.isValid(taskId)){
+            return res.status(400).json({
+                success:false,
+                message:"Invalid task ID"
+            });
+        }
+        // 2) validate Employee Id
+        if(!assignedTo || !mongoose.Types.ObjectId.isValid(assignedTo)){
+            return res.status(400).json({
+                success:false,
+                message:"Valid employee ID is required."
+            });
+        }
+        // 3) find Task in current organization
+        const task = await Task.findOne({
+            _id:taskId,
+            organizationId:req.organizationId
+        });
+        if(!task){
+            return res.status(404).json({
+                success:false,
+                message:"Task not found"
+            });
+        }
+        // 4) check active organization membership
+        const member = await OrganizationMember.findOne({
+            userId:assignedTo,
+            organizationId:req.organizationId,
+            status:"active",
+            role:{$in:["employee","project_manager"]}
+        });
+        if(!member){
+            return res.status(400).json({
+
+                success:false,
+                message:"User is not an active employee or project maanger."
+            });
+        }
+        // 5) Assign employee
+        task.assignedTo = assignedTo;
+        await task.save();
+
+        // 6) populate employee details
+        await task.populate("assignedTo", "name email");
+        return res.status(200).json({
+            success:true,
+            message:"Task assigned successfully",
+            task
+        });
+    }catch(error){
+        console.error("Assign task Error:",error);
+        return res.status(500).json({
+            success:false,
+            message:"Internal Server error"
+        });
+    }
+}
