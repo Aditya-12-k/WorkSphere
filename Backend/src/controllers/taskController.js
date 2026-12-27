@@ -143,5 +143,167 @@ export const getTaskById =  async(req,res)=>{
         .populate("projectId","name")
         .populate("assignedTo","name email")
         .populate("createdBy","name email");
+
+        //3) check whether task exist 
+        if(!task){
+            return res.status(404).json({
+                success:false,
+                message:"Task not found"
+            });
+        }
+        return res.status(200).json({
+            success:true,
+            task
+        });
+    }catch(error){
+        console.error("Get task By ID Error:",error);
+        return res.status(500).json({
+            success:false,
+            message:"Internal server error."
+        });
+    }
+};
+
+// Update task details
+export const updateTask = async(req,res)=>{
+    try{
+        const {taskId} = req.params;
+        const {title,description,
+            startDate,
+            dueDate,
+            priority,
+            estimatedHours
+        } = req.body;
+        // 1) validate task id
+        if(!mongoose.Types.ObjectId.isValid(taskId)){
+            return res.status(400).json({
+
+                success:false,
+                message:"Invalid task Id"
+            });
+        }
+        // 2) find task in current organization
+        const task = await OrganizationMember.findOne({
+            _id:taskId,
+            organizationId:req.organizationId
+        });
+        if(!task){
+            return res.status(404).json({
+                success:false,
+                message:"Task not Found"
+            });
+        }
+        // 3) validate title
+        if(title !== undefined){
+            if(typeof title !== "string" || !title.trim()){
+                return res.status(400).json({
+                    success:false,
+                    message:"Task title cannot be empty"
+                });
+            }
+            task.title = title.trim();
+        }
+        // update description 
+        if(description !== undefined){
+            task.description = description;
+        }
+        //5) validate and update dates
+        const newStartDate = startDate !== undefined ? new Date(startDate): task.startDate;
+        const newDueDate = dueDate !== undefined ? new Date(dueDate) : task.dueDate;
+        if(isNaN(newStartDate.getTime()) || isNaN(newDueDate.getTime())){
+            return res.status(400).json({
+                success:false,
+                message:"Invalid start date or due date."
+            });
+        }
+        if(newDueDate < newStartDate){
+            return res.status(400).json({
+                success:false,
+                message:"Due date cannot be before start date"
+            });
+        }
+        task.startDate = newStartDate;
+        task.dueDate = newDueDate;
+        // 6) update priority
+        if(priority !== undefined){
+            if(!["low","medium","high","urgent"].includes(priority)){
+
+                return res.status(400).json({
+                    success:false,
+                    message:"Invalid task priority"
+                });
+            }
+            task.priority = priority;
+
+        }
+        // 7) update estimated hour
+        if(estimatedHours !== undefined){
+            if(typeof estimatedHours !== "number" || !Number.isFinite(estimatedHours) 
+            || estimatedHours < 0
+            ){
+                return res.status(400).json({
+                    success:false,
+                    message:"Estimated hours must be a valid non-negative number"
+                });
+            }
+            task.estimatedHours = estimatedHours;
+        }
+        // 8) save update task
+        await task.save(); 
+        return res.status(200).json({
+            success:true,
+            message:"Task updated successfully",
+            task
+        });
+
+    }catch(error){
+
+        console.error("Update Task Error:",error);
+        return res.status(500).json({
+            success:false,
+            message:"Internal server Error"
+        })
     }
 }
+
+// Delete task
+export const deleteTask = async (req, res) => {
+    try {
+        const { taskId } = req.params;
+
+        // 1. Validate Task ID
+        if (!mongoose.Types.ObjectId.isValid(taskId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid task ID."
+            });
+        }
+
+        // 2. Find and delete task from current organization
+        const task = await Task.findOneAndDelete({
+            _id: taskId,
+            organizationId: req.organizationId
+        });
+
+        // 3. Check whether task exists
+        if (!task) {
+            return res.status(404).json({
+                success: false,
+                message: "Task not found."
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Task deleted successfully."
+        });
+
+    } catch (error) {
+        console.error("Delete Task Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error."
+        });
+    }
+};
