@@ -6,7 +6,9 @@ function AssignEmployeesModal({
     isLoading,
     error,
     selectedEmployees,
-    setSelectedEmployees
+    setSelectedEmployees,
+    onAssign,
+    isAssigning
 }) {
 
     // Modal open nahi hai toh kuch render nahi hoga
@@ -123,12 +125,17 @@ function AssignEmployeesModal({
                         Cancel
                     </button>
 
-                    <button
-                        disabled={isLoading || selectedEmployees.length === 0}
-                        className="bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-300 text-white px-4 py-2 rounded-lg"
-                    >
-                        Assign Employees
-                    </button>
+<button
+    onClick={onAssign}
+    disabled={
+        isLoading ||
+        selectedEmployees.length === 0 ||
+        isAssigning
+    }
+    className="bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-300 text-white px-4 py-2 rounded-lg"
+>
+    {isAssigning ? "Assigning..." : "Assign Employees"}
+</button>
 
                 </div>
 

@@ -371,6 +371,8 @@ const handleAssignEmployees = async () => {
     error={employeeError}
     selectedEmployees={selectedEmployees}
     setSelectedEmployees={setSelectedEmployees}
+        onAssign={handleAssignEmployees}
+    isAssigning={isAssigningEmployees}
 />
 
         </div>
