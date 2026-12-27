@@ -2,6 +2,7 @@ import Task from "../models/Task.js"
 import Project from "../models/project.model.js";
 import OrganizationMember from "../models/organizationMember.model.js"
 import mongoose, { mongo } from "mongoose";
+import { tasks } from "googleapis/build/src/apis/tasks/index.js";
 
 // create a new task
 export const createTask = async(req,res)=>{
@@ -81,6 +82,7 @@ export const createTask = async(req,res)=>{
         projectId,
         assignedTo:assignedTo || null,
         createdBy:req.user._id,
+        startDate:startDate,
         dueDate:taskDueDate,
         priority,
         estimatedHours
@@ -136,7 +138,7 @@ export const getTaskById =  async(req,res)=>{
             })
         }
         //2) find task in current organization
-        const task = await OrganizationMember.findOne({
+        const task = await Task.findOne({
             _id:taskId,
             organizationId:req.organizationId
         })
@@ -183,7 +185,7 @@ export const updateTask = async(req,res)=>{
             });
         }
         // 2) find task in current organization
-        const task = await OrganizationMember.findOne({
+        const task = await Task.findOne({
             _id:taskId,
             organizationId:req.organizationId
         });
@@ -368,6 +370,70 @@ export const assignTask = async(req,res)=>{
         return res.status(500).json({
             success:false,
             message:"Internal Server error"
+        });
+    }
+}
+
+//update task status
+export const updateTaskStatus = async (req,res)=>{
+    try{
+        const {taskId} = req.params;
+        const {status} = req.body;
+        // 1) validate task Id
+        if(!mongoose.Types.ObjectId.isValid(taskId)){
+            return res.status(400).json({
+                success:false,
+                message:"Invalid task Id"
+            });
+        }
+        // 2) validate status
+        const allowedStatuses = [
+            "todo",
+            "in_progress",
+            "review",
+            "completed"
+        ];
+        if(!allowedStatuses.includes(status)){
+            return res.status(400).json({
+                success:false,
+                message:"Invalid task status"
+            });
+        }
+        // 3) find task in current organization
+        const task = await Task.findOne({
+            _id:taskId,
+            organizationId:req.organizationId
+        });
+        if(!task){
+            return res.status(404).json({
+                success:false,
+                message:"task not found"
+            })
+        }
+        // 4) update status
+        task.status = status;
+
+        //5) Manage completion date
+      if(status === "completed"){
+    if (!task.completedAt) {
+        task.completedAt = new Date();
+    }
+}else{
+    task.completedAt = null;
+}
+        await task.save();
+        return res.status(200).json({
+            success:true,
+            message:"Task status updated successfully",
+            task:task
+        });
+
+    }catch (error) {
+        console.error("Update Task Status Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error."
         });
     }
 }
