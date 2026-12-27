@@ -4,7 +4,7 @@ import AssignEmployeesModal from "../components/projects/AssignEmployeesModal";
 import CreateProjectModal from "../components/projects/CreateProjectModal";
 import AssignManagerModal from "../components/projects/AssignManagerModal";
 import ProjectCard from "../components/projects/ProjectCard";
-
+import EditProjectModal from "../components/projects/EditProjectModal";
 function Projects() {
 
     // Projects store karne ke liye state
@@ -35,11 +35,28 @@ const [isLoadingEmployees, setIsLoadingEmployees] = useState(false);
 
 const [employeeError, setEmployeeError] = useState("");
 const [isAssigningEmployees, setIsAssigningEmployees] = useState(false);
+// Project status update loading state
+const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+
 
 const [name, setName] = useState("");
 const [description, setDescription] = useState("");
 const [startDate, setStartDate] = useState("");
 const [dueDate, setDueDate] = useState("");
+// Edit Project States
+const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+const [editName, setEditName] = useState("");
+const [editDescription, setEditDescription] = useState("");
+const [editStartDate, setEditStartDate] = useState("");
+const [editDueDate, setEditDueDate] = useState("");
+
+const [isUpdatingProject, setIsUpdatingProject] = useState(false);
+const [editError, setEditError] = useState("");
+
+
+
+
 const [isCreating,setIscreating] = useState(false);
 const [createError,setCreateError] = useState("");
   
@@ -150,6 +167,35 @@ const openManagerModal = async (project) => {
 
     await fetchManagers();
 };
+
+// Open Edit Project Modal
+const openEditModal = (project) => {
+
+    // Selected project save karo
+    setSelectedProject(project);
+
+    // Existing project details form mein load karo
+    setEditName(project.name || "");
+    setEditDescription(project.description || "");
+
+    setEditStartDate(
+        project.startDate
+            ? new Date(project.startDate).toISOString().split("T")[0]
+            : ""
+    );
+
+    setEditDueDate(
+        project.dueDate
+            ? new Date(project.dueDate).toISOString().split("T")[0]
+            : ""
+    );
+
+    // Error clear karo
+    setEditError("");
+
+    // Modal open karo
+    setIsEditModalOpen(true);
+};
 const handleAssignManager = async () => {
 
     try {
@@ -223,6 +269,77 @@ const handleAssignEmployees = async () => {
     } finally {
 
         setIsAssigningEmployees(false);
+
+    }
+};
+//update Project status
+const handleUpdateStatus = async(projectId,newStatus)=>{
+    try{
+        setIsUpdatingStatus(true);
+        setError("");
+        //update project status api
+        const response  = await api.patch(
+            `/projects/${projectId}/status`,
+            {
+                status:newStatus
+            }
+        );
+        console.log("Project Status Updated:",response.data);
+        //Refresh Project list
+        await fetchProjects();
+    }catch(error){
+        console.error("Update Project Status Error:",error);
+        setError(
+            error.response?.data?.message ||
+            "Failed to update project status"
+        );
+    }finally{
+        setIsUpdatingStatus(false);
+    }
+}
+// Update Project Details API
+const handleUpdateProject = async (e) => {
+
+    e.preventDefault();
+
+    try {
+
+        setIsUpdatingProject(true);
+        setEditError("");
+
+        const response = await api.patch(
+            `/projects/${selectedProject._id}`,
+            {
+                name: editName,
+                description: editDescription,
+                startDate: editStartDate,
+                dueDate: editDueDate
+            }
+        );
+
+        console.log("Project Updated:", response.data);
+
+        // Close Edit Modal
+        setIsEditModalOpen(false);
+
+        // Clear selected project
+        setSelectedProject(null);
+
+        // Refresh projects list
+        await fetchProjects();
+
+    } catch (error) {
+
+        console.error("Update Project Error:", error);
+
+        setEditError(
+            error.response?.data?.message ||
+            "Failed to update project."
+        );
+
+    } finally {
+
+        setIsUpdatingProject(false);
 
     }
 };
@@ -323,6 +440,9 @@ const handleAssignEmployees = async () => {
     project={project}
     onAssignManager={openManagerModal}
     onAssignEmployees={openEmployeeModal}
+    onUpdateStatus={handleUpdateStatus}
+    isUpdatingStatus={isUpdatingStatus}
+    onEditProject={openEditModal}
 />
                       
                     ))}
@@ -373,6 +493,23 @@ const handleAssignEmployees = async () => {
     setSelectedEmployees={setSelectedEmployees}
         onAssign={handleAssignEmployees}
     isAssigning={isAssigningEmployees}
+/>
+{/* Edit Project Modal */}
+<EditProjectModal
+    isOpen={isEditModalOpen}
+    onClose={() => setIsEditModalOpen(false)}
+    project={selectedProject}
+    name={editName}
+    setName={setEditName}
+    description={editDescription}
+    setDescription={setEditDescription}
+    startDate={editStartDate}
+    setStartDate={setEditStartDate}
+    dueDate={editDueDate}
+    setDueDate={setEditDueDate}
+    onSubmit={handleUpdateProject}
+    isUpdating={isUpdatingProject}
+    error={editError}
 />
 
         </div>
