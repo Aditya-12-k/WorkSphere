@@ -1,4 +1,4 @@
-function TaskCard({ task,onEdit }) {
+function TaskCard({ task,onEdit,onDelete,onStatusChange,onAssign }) {
     return (
         <div className="bg-white p-5 rounded-lg shadow-sm border">
             <h2 className="text-lg font-semibold text-slate-800">
@@ -9,7 +9,7 @@ function TaskCard({ task,onEdit }) {
                 {task.description}
             </p>
 
-            <div className="mt-4 space-y-2 text-sm">
+            <div className="mt-5  space-y-2 text-sm ">
                 <p>
                     <strong>Project:</strong>{" "}
                     {task.projectId?.name || "Not Available"}
@@ -24,9 +24,22 @@ function TaskCard({ task,onEdit }) {
                     <strong>Priority:</strong> {task.priority}
                 </p>
 
-                <p>
-                    <strong>Status:</strong> {task.status}
-                </p>
+               <div>
+    <strong>Status:</strong>
+
+    <select
+        value={task.status}
+        onChange={(event) =>
+            onStatusChange(task._id, event.target.value)
+        }
+        className="ml-2 px-2 py-1 border rounded-lg bg-white"
+    >
+        <option value="todo">To Do</option>
+        <option value="in_progress">In Progress</option>
+        <option value="review">Review</option>
+        <option value="completed">Completed</option>
+    </select>
+</div>
 
                 <p>
                     <strong>Due Date:</strong>{" "}
@@ -34,14 +47,27 @@ function TaskCard({ task,onEdit }) {
                         ? new Date(task.dueDate).toLocaleDateString()
                         : "Not Available"}
                 </p>
-                <div className="mt-5 flex justify-end">
+                <div className="mt-5 flex justify-end gap-4">
     <button
         onClick={() => onEdit(task)}
         className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
     >
         Edit Task
     </button>
+    <button
+    onClick={() => onDelete(task)}
+    className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+>
+    Delete Task
+</button>
+<button
+    onClick={() => onAssign(task)}
+    className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+>
+    Assign Employee
+</button>
 </div>
+
             </div>
         </div>
     );
