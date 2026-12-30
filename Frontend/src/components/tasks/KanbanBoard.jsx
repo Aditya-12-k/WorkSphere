@@ -1,4 +1,6 @@
-import TaskCard from "./TaskCard";
+import { DndContext } from "@dnd-kit/core";
+import KanbanColumn from "./KanbanColumn";
+import KanbanTaskCard from "./KanbanTaskCard";
 
 function KanbanBoard({
     tasks,
@@ -32,68 +34,69 @@ function KanbanBoard({
         }
     ];
 
+    // Drag complete hone par execute hoga
+const handleDragEnd = ({ active, over }) => {
+
+    // Agar task kisi column par drop nahi hua
+    if (!over) return;
+
+    const taskId = active.id;
+    const newStatus = over.id;
+
+    // Drag kiye gaye task ko find karo
+    const draggedTask = tasks.find(
+        (task) => task._id === taskId
+    );
+
+    if (!draggedTask) return;
+
+    // Same column mein drop hua toh kuch nahi karna
+    if (draggedTask.status === newStatus) return;
+
+    // Backend par task status update karna
+    onStatusChange(taskId, newStatus);
+};
+
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+       <DndContext onDragEnd={handleDragEnd}>
 
-            {columns.map((column) => {
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
 
-                // Current column ke tasks filter karo
-                const columnTasks = tasks.filter(
-                    (task) => task.status === column.status
-                );
+        {columns.map((column) => {
 
-                return (
-                    <div
-                        key={column.status}
-                        className={`bg-slate-100 rounded-xl p-4 border-t-4 ${column.color}`}
-                    >
+            const columnTasks = tasks.filter(
+                (task) => task.status === column.status
+            );
 
-                        {/* Column Header */}
-                        <div className="flex justify-between items-center mb-4">
+            return (
+                <KanbanColumn
+                    key={column.status}
+                    column={{
+                        ...column,
+                        count: columnTasks.length
+                    }}
+                >
 
-                            <h2 className="font-semibold text-slate-800">
-                                {column.title}
-                            </h2>
+                    {columnTasks.length > 0 ? (
+                        columnTasks.map((task) => (
+                            <KanbanTaskCard
+                                key={task._id}
+                                task={task}
+                            />
+                        ))
+                    ) : (
+                        <p className="text-sm text-slate-400 text-center py-6">
+                            No tasks here
+                        </p>
+                    )}
 
-                            <span className="bg-white px-3 py-1 rounded-full text-sm font-medium">
-                                {columnTasks.length}
-                            </span>
+                </KanbanColumn>
+            );
+        })}
 
-                        </div>
+    </div>
 
-                        {/* Tasks */}
-                        <div className="space-y-4">
-
-                            {columnTasks.length > 0 ? (
-
-                                columnTasks.map((task) => (
-
-                                    <TaskCard
-                                        key={task._id}
-                                        task={task}
-                                        onEdit={onEdit}
-                                        onDelete={onDelete}
-                                        onStatusChange={onStatusChange}
-                                        onAssign={onAssign}
-                                    />
-
-                                ))
-
-                            ) : (
-
-                                <p className="text-sm text-slate-400 text-center py-6">
-                                    No tasks here
-                                </p>
-
-                            )}
-
-                        </div>
-
-                    </div>
-                );
-            })}
-
-        </div>
+</DndContext>
     );
 }
 
