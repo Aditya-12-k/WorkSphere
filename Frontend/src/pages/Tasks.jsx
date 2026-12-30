@@ -7,6 +7,7 @@ import CreateTaskModal from "../components/tasks/CreateTaskModal";
 import EditTaskModal from "../components/tasks/EditTaskModal";
 import DeleteTaskModal from "../components/tasks/DeleteTaskModal";
 import AssignTaskModal from "../components/tasks/AssignTaskModal";
+import KanbanBoard from "../components/tasks/KanbanBoard";
 
 function Tasks() {
 
@@ -38,6 +39,10 @@ const [selectedProject, setSelectedProject] = useState("");
 // Pagination States
 const [currentPage, setCurrentPage] = useState(1);
 const tasksPerPage = 5;
+
+// Task View Mode: list or kanban
+const [viewMode, setViewMode] = useState("list");
+
 
 // Component load hone par Tasks fetch karo
     useEffect(() => {
@@ -390,6 +395,28 @@ const paginatedTasks = filteredTasks.slice(
     Clear Filters
 </button>
 
+{/* View Toggle Buttons */}
+<button
+    onClick={() => setViewMode("list")}
+    className={`px-4 py-2 rounded-lg ${
+        viewMode === "list"
+            ? "bg-blue-600 text-white"
+            : "bg-slate-200 text-slate-700"
+    }`}
+>
+    List View
+</button>
+
+<button
+    onClick={() => setViewMode("kanban")}
+    className={`px-4 py-2 rounded-lg ${
+        viewMode === "kanban"
+            ? "bg-blue-600 text-white"
+            : "bg-slate-200 text-slate-700"
+    }`}
+>
+    Kanban View
+</button>
 
                 <button
     onClick={() => setIsCreateModalOpen(true)}
@@ -421,58 +448,75 @@ const paginatedTasks = filteredTasks.slice(
             {/* Tasks List */}
             {!isLoading && !error && filteredTasks.length > 0 && (
 <>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+             {viewMode === "kanban" ? (
 
-                 
-                  {paginatedTasks.map((task) => (
-    <TaskCard key={task._id} task={task} onEdit={handleEditTask}
-     onDelete={handleDeleteTaskClick}
-     onStatusChange={handleTaskStatusChange}
-     onAssign={handleAssignTaskClick}
+    <KanbanBoard
+        tasks={filteredTasks}
+        onEdit={handleEditTask}
+        onDelete={handleDeleteTaskClick}
+        onStatusChange={handleTaskStatusChange}
+        onAssign={handleAssignTaskClick}
+    />
 
-     />
-))}
+) : (
 
-                </div>
-{/* Pagination Controls */}
-{totalPages > 1 && (
-    <div className="flex justify-center items-center gap-3 mt-8">
+    <>
+        {/* Existing Task Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
 
-        {/* Previous Button */}
-        <button
-            onClick={() => setCurrentPage((prev) => prev - 1)}
-            disabled={currentPage === 1}
-            className="px-4 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-100"
-        >
-            Previous
-        </button>
+            {paginatedTasks.map((task) => (
+                <TaskCard
+                    key={task._id}
+                    task={task}
+                    onEdit={handleEditTask}
+                    onDelete={handleDeleteTaskClick}
+                    onStatusChange={handleTaskStatusChange}
+                    onAssign={handleAssignTaskClick}
+                />
+            ))}
 
-        {/* Page Numbers */}
-        {Array.from({ length: totalPages }, (_, index) => (
-            <button
-                key={index + 1}
-                onClick={() => setCurrentPage(index + 1)}
-                className={`px-4 py-2 border rounded-lg ${
-                    currentPage === index + 1
-                        ? "bg-blue-600 text-white"
-                        : "bg-white hover:bg-slate-100"
-                }`}
-            >
-                {index + 1}
-            </button>
-        ))}
+        </div>
 
-        {/* Next Button */}
-        <button
-            onClick={() => setCurrentPage((prev) => prev + 1)}
-            disabled={currentPage === totalPages}
-            className="px-4 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-100"
-        >
-            Next
-        </button>
+        {/* Existing Pagination Controls */}
+        {totalPages > 1 && (
+            <div className="flex justify-center items-center gap-3 mt-8">
 
-    </div>
-)}
+                <button
+                    onClick={() => setCurrentPage((prev) => prev - 1)}
+                    disabled={currentPage === 1}
+                    className="px-4 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-100"
+                >
+                    Previous
+                </button>
+
+                {Array.from({ length: totalPages }, (_, index) => (
+                    <button
+                        key={index + 1}
+                        onClick={() => setCurrentPage(index + 1)}
+                        className={`px-4 py-2 border rounded-lg ${
+                            currentPage === index + 1
+                                ? "bg-blue-600 text-white"
+                                : "bg-white hover:bg-slate-100"
+                        }`}
+                    >
+                        {index + 1}
+                    </button>
+                ))}
+
+                <button
+                    onClick={() => setCurrentPage((prev) => prev + 1)}
+                    disabled={currentPage === totalPages}
+                    className="px-4 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-100"
+                >
+                    Next
+                </button>
+
+            </div>
+        )}
+    </>
+
+)}  
+
                 
 </>
             )}
