@@ -82,6 +82,9 @@ const handleDragEnd = ({ active, over }) => {
                             <KanbanTaskCard
                                 key={task._id}
                                 task={task}
+                                 onEdit={onEdit}
+    onDelete={onDelete}
+    onAssign={onAssign}
                             />
                         ))
                     ) : (

@@ -1,6 +1,8 @@
 import { useDraggable } from "@dnd-kit/core";
 
-function KanbanTaskCard({ task }) {
+function KanbanTaskCard({ task , onEdit,
+    onDelete,
+    onAssign}) {
 
     // Task ko draggable banane ke liye
     const {
@@ -23,11 +25,17 @@ function KanbanTaskCard({ task }) {
         <div
             ref={setNodeRef}
             style={style}
-            {...listeners}
-            {...attributes}
+           
             className="bg-white p-4 rounded-lg shadow-sm border cursor-grab active:cursor-grabbing"
         >
-
+<button
+    type="button"
+    {...listeners}
+    {...attributes}
+    className="mb-3 text-xs text-slate-500 cursor-grab active:cursor-grabbing touch-none"
+>
+    ⠿ Drag Task
+</button>
             <h3 className="font-semibold text-slate-800">
                 {task.title}
             </h3>
@@ -45,6 +53,33 @@ function KanbanTaskCard({ task }) {
                     <strong>Assigned To:</strong>{" "}
                     {task.assignedTo?.name || "Not Assigned"}
                 </p>
+                <div className="flex flex-wrap gap-2 mt-4">
+
+    <button
+        type="button"
+        onClick={() => onEdit(task)}
+        className="px-3 py-1 text-xs bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200"
+    >
+        Edit
+    </button>
+
+    <button
+        type="button"
+        onClick={() => onAssign(task)}
+        className="px-3 py-1 text-xs bg-green-100 text-green-700 rounded-md hover:bg-green-200"
+    >
+        Assign
+    </button>
+
+    <button
+        type="button"
+        onClick={() => onDelete(task)}
+        className="px-3 py-1 text-xs bg-red-100 text-red-700 rounded-md hover:bg-red-200"
+    >
+        Delete
+    </button>
+
+</div>
             </div>
 
         </div>
