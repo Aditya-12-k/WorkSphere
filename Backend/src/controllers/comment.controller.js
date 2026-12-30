@@ -1,0 +1,61 @@
+import mongoose, { connect } from "mongoose";
+import Comment from "../models/Comment.js";
+import Task from "../models/Task.js";
+
+//Create comment
+export const createComment = async(req,res)=>{
+    try{
+        const {taskId} = req.params;
+        const {content} = req.body;
+
+        // validate TaskId
+        if(!mongoose.Types.ObjectId.isValid(taskId)){
+            return res.status(400).json({
+                success:false,
+                message:"Invalid task Id"
+            });
+
+        }
+
+        // validate comment content
+        if(!content || !content.trim()){
+            return res.status(400).json({
+                success:false,
+                message:"Comment content is required"
+            });
+        }
+        //find task inside current organization
+        const task = await Task.findOne({
+            _id:taskId,
+            organizationId:req.organizationId
+        });
+        if(!task){
+            return res.status(404).json({
+                success:false,
+                message:"Task not found"
+            });
+        }
+        //create comment
+        const comment = await Comment.create({
+            taskId,
+            organizationId:req.organizationId,
+            userId:req.user._id,
+            content:content.trim()
+        });
+        //populate author details
+        await comment.populate("userId", "name email");
+        return res.status(201).json({
+            success:true,
+            message:"Comment created successfully",
+            comment
+        });
+
+    }catch(error){
+        console.error("Create Comment Error:",error);
+
+        return res.status(500).json({
+            success:false,
+            message:"Failed to create comment"
+        });
+    }
+}
