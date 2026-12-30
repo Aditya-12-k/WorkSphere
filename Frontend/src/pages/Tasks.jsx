@@ -28,6 +28,17 @@ const [assignTaskError, setAssignTaskError] = useState(null);
 const [isDeletingTask, setIsDeletingTask] = useState(false);
 const [deleteTaskError, setDeleteTaskError] = useState(null);
 const [searchTerm, setSearchTerm] = useState("");
+
+// Task Filters
+const [selectedStatus, setSelectedStatus] = useState("");
+const [selectedPriority, setSelectedPriority] = useState("");
+const [selectedEmployee, setSelectedEmployee] = useState("");
+const [selectedProject, setSelectedProject] = useState("");
+
+// Pagination States
+const [currentPage, setCurrentPage] = useState(1);
+const tasksPerPage = 5;
+
 // Component load hone par Tasks fetch karo
     useEffect(() => {
         dispatch(fetchTasks());
@@ -48,6 +59,26 @@ const [searchTerm, setSearchTerm] = useState("");
         };
         fetchFormData();
     },[]);
+
+    // Search ya filters change hone par Page 1 par reset karo
+useEffect(() => {
+    setCurrentPage(1);
+}, [
+    searchTerm,
+    selectedStatus,
+    selectedPriority,
+    selectedEmployee,
+    selectedProject
+]);
+
+// Clear all task filters
+const handleClearFilters = () => {
+    setSearchTerm("");
+    setSelectedStatus("");
+    setSelectedPriority("");
+    setSelectedEmployee("");
+    setSelectedProject("");
+};
 
     const handleCreateTask = async (event)=>{
         event.preventDefault();
@@ -225,14 +256,56 @@ const handleUpdatetask = async(event,formData)=>{
     }
 };
 
+
 const filteredTasks = tasks.filter((task) => {
+  
+
     const search = searchTerm.toLowerCase();
 
-    return (
+    // Search Filter
+    const matchesSearch =
         task.title.toLowerCase().includes(search) ||
-        task.description?.toLowerCase().includes(search)
+        task.description?.toLowerCase().includes(search);
+
+    // Status Filter
+    const matchesStatus =
+        !selectedStatus || task.status === selectedStatus;
+
+    // Priority Filter
+    const matchesPriority =
+        !selectedPriority || task.priority === selectedPriority;
+
+    // Employee Filter
+    const matchesEmployee =
+        !selectedEmployee ||
+        task.assignedTo?._id === selectedEmployee;
+
+    // Project Filter
+    const matchesProject =
+        !selectedProject ||
+        task.projectId?._id === selectedProject;
+
+
+       
+    return (
+        matchesSearch &&
+        matchesStatus &&
+        matchesPriority &&
+        matchesEmployee &&
+        matchesProject
     );
+     
 });
+
+// Pagination Calculation
+const totalPages = Math.ceil(filteredTasks.length / tasksPerPage);
+
+const startIndex = (currentPage - 1) * tasksPerPage;
+
+const paginatedTasks = filteredTasks.slice(
+    startIndex,
+    startIndex + tasksPerPage
+);
 
     return (
         <div className="p-6">
@@ -255,6 +328,69 @@ const filteredTasks = tasks.filter((task) => {
     onChange={(event) => setSearchTerm(event.target.value)}
     className=" w-full md:w-96 px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
 />
+
+{/* Status Filter */}
+<select
+    value={selectedStatus}
+    onChange={(event) => setSelectedStatus(event.target.value)}
+    className="px-4 py-2 border border-slate-300 rounded-lg bg-white"
+>
+    <option value="">All Status</option>
+    <option value="todo">To Do</option>
+    <option value="in_progress">In Progress</option>
+    <option value="review">Review</option>
+    <option value="completed">Completed</option>
+</select>
+
+{/* Priority Filter */}
+<select
+    value={selectedPriority}
+    onChange={(event) => setSelectedPriority(event.target.value)}
+    className="px-4 py-2 border border-slate-300 rounded-lg bg-white"
+>
+    <option value="">All Priorities</option>
+    <option value="low">Low</option>
+    <option value="medium">Medium</option>
+    <option value="high">High</option>
+    <option value="urgent">Urgent</option>
+</select>
+{/* Employee Filter */}
+<select
+    value={selectedEmployee}
+    onChange={(event) => setSelectedEmployee(event.target.value)}
+    className="px-4 py-2 border border-slate-300 rounded-lg bg-white"
+>
+    <option value="">All Employees</option>
+
+    {employees.map((employee) => (
+        <option key={employee.id} value={employee.id}>
+            {employee.name}
+        </option>
+    ))}
+</select>
+
+{/* Project Filter */}
+<select
+    value={selectedProject}
+    onChange={(event) => setSelectedProject(event.target.value)}
+    className="px-4 py-2 border border-slate-300 rounded-lg bg-white"
+>
+    <option value="">All Projects</option>
+
+    {projects.map((project) => (
+        <option key={project._id} value={project._id}>
+            {project.name}
+        </option>
+    ))}
+</select>
+<button
+    onClick={handleClearFilters}
+    className="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300"
+>
+    Clear Filters
+</button>
+
+
                 <button
     onClick={() => setIsCreateModalOpen(true)}
     className= " px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
@@ -279,24 +415,16 @@ const filteredTasks = tasks.filter((task) => {
                 </p>
             )}
 
-            {/* Empty Tasks */}
-            {!isLoading && !error && tasks.length === 0 && (
-                <div className="bg-white p-6 rounded-lg shadow-sm border">
-
-                    <p className="text-slate-500">
-                        No tasks found.
-                    </p>
-
-                </div>
-            )}
+           
+     
 
             {/* Tasks List */}
             {!isLoading && !error && filteredTasks.length > 0 && (
-
+<>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
 
                  
-                  {filteredTasks.map((task) => (
+                  {paginatedTasks.map((task) => (
     <TaskCard key={task._id} task={task} onEdit={handleEditTask}
      onDelete={handleDeleteTaskClick}
      onStatusChange={handleTaskStatusChange}
@@ -306,7 +434,47 @@ const filteredTasks = tasks.filter((task) => {
 ))}
 
                 </div>
+{/* Pagination Controls */}
+{totalPages > 1 && (
+    <div className="flex justify-center items-center gap-3 mt-8">
 
+        {/* Previous Button */}
+        <button
+            onClick={() => setCurrentPage((prev) => prev - 1)}
+            disabled={currentPage === 1}
+            className="px-4 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-100"
+        >
+            Previous
+        </button>
+
+        {/* Page Numbers */}
+        {Array.from({ length: totalPages }, (_, index) => (
+            <button
+                key={index + 1}
+                onClick={() => setCurrentPage(index + 1)}
+                className={`px-4 py-2 border rounded-lg ${
+                    currentPage === index + 1
+                        ? "bg-blue-600 text-white"
+                        : "bg-white hover:bg-slate-100"
+                }`}
+            >
+                {index + 1}
+            </button>
+        ))}
+
+        {/* Next Button */}
+        <button
+            onClick={() => setCurrentPage((prev) => prev + 1)}
+            disabled={currentPage === totalPages}
+            className="px-4 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-100"
+        >
+            Next
+        </button>
+
+    </div>
+)}
+                
+</>
             )}
 
 {!isLoading && !error && tasks.length > 0 && filteredTasks.length === 0 && (
