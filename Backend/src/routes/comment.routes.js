@@ -1,16 +1,23 @@
 import express, { Router } from "express";
-import { createComment } from "../controllers/comment.controller.js";
+import { createComment,getComments } from "../controllers/comment.controller.js";
 
-import  {authenticateUser} from "../middlewares/auth.middleware.js";
+// import  {authenticatedUser} from "../middlewares/auth.middleware.js";
+import  authenticatedUser  from "../middlewares/auth.middleware.js";
 
-import {requireOrganizationMember} from "../middlewares/organization.middleware.js";
+import checkOrganizationMemberShip from "../middlewares/organization.middleware.js";
 
 const router = express.Router();
 
 // create comment 
 router.post("/:taskId/comments",
-    authenticateUser,
-    requireOrganizationMember,
+    authenticatedUser,
+    checkOrganizationMemberShip,
     createComment
 );
-express default router;
+// get all comment
+router.get("/:taskId/comments",
+    authenticatedUser,
+    checkOrganizationMemberShip,
+    getComments
+)
+export default router;

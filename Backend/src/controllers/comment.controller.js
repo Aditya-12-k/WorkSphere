@@ -59,3 +59,47 @@ export const createComment = async(req,res)=>{
         });
     }
 }
+//  get all comment of a task
+export const getComments = async(req,res)=>{
+    try{
+        const {taskId} = req.params;
+
+        //validate yask Id
+        if(!mongoose.Types.ObjectId.isValid(taskId)){
+            return res.status(400).json({
+                success:false,
+                message:"Invalid task Id"
+            });
+
+        }
+        // check task belongs to current organization
+        const task = await Task.findOne({
+            _id:taskId,
+            organizationId:req.organizationId
+        });
+        if(!task){
+            return res.status(404).json({
+                success:false,
+                message:"Task not found"
+            });
+        }
+        // fetch comments 
+        const comments = await Comment.find({
+            taskId,
+            organizationId:req.organizationId
+        })
+        .populate("userId", "name email")
+        .sort({createdAt:-1});
+        return res.status(200).json({
+            success:true,
+            count:comments.length,
+            comments
+        });
+    }catch(error){
+        console.error("Get Comments Error:",error);
+        return res.status(500).json({
+            success:false,
+            message:"Failed to fetch comments"
+        });
+    }
+}
