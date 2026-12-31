@@ -103,3 +103,76 @@ export const getComments = async(req,res)=>{
         });
     }
 }
+
+// update comment
+export const updateComment = async(req,res)=>{
+    try{
+        const {taskId,commentId} = req.params;
+        const {content} = req.body;
+        //validate task Id
+        if(!mongoose.Types.ObjectId.isValid(taskId)){
+            return res.status(400).json({
+                success:false,
+                message:"Invalid task Id"
+            })
+        }
+        // validate comment Id
+        if(!mongoose.Types.ObjectId.isValid(commentId)){
+            return res.status(400).json({
+                success:false,
+                message:"Invalid comment Id"
+            })
+        }
+        // Validate comment content
+        if(typeof content !== "string" || !content.trim()){
+            return res.status(400).json({
+                success:false,
+                message:"Comment content is required"
+            });
+        }
+        // checktask belong to current organization
+        const task = await Task.findOne({
+            _id:taskId,
+            organizationId:req.organizationId
+        });
+        if(!task){
+            return res.status(404).json({
+                success:false,
+                message:"Task not found"
+            });
+        }
+        //find comment inside this task and organization
+        const comment = await Comment.findOne({
+            _id:commentId,
+            taskId,
+            organizationId:req.organizationId
+        }) 
+        if(!comment){
+            return res.status(404).json({
+                success:false,
+                message:"Comment not found"
+            })
+        }
+        // Only comment author can update
+        if(comment.userId.toString() !== req.user._Id.toString()){
+            return res.status(403).json({
+                success:false,
+                message:"You can only edit your own comments"
+            });
+        }
+        // update comment
+        comment.content = content.trim();
+        await comment.save();
+        await comment.populate("userId","name email");
+        return res.status(200).json({
+            success:true,
+            message:"comment update successfully",
+            comment
+        });
+}catch(error){
+    return res.status(500).json({
+        success:false,
+        message:error.message
+    });
+}
+}
