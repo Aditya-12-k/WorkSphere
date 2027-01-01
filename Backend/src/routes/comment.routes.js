@@ -1,5 +1,5 @@
 import express, { Router } from "express";
-import { createComment,getComments,updateComment} from "../controllers/comment.controller.js";
+import { createComment,getComments,updateComment,deleteComment} from "../controllers/comment.controller.js";
 
 // import  {authenticatedUser} from "../middlewares/auth.middleware.js";
 import  authenticatedUser  from "../middlewares/auth.middleware.js";
@@ -28,4 +28,11 @@ router.patch(
     checkOrganizationMemberShip,
     updateComment
 )
+//delete comment
+router.delete(
+    "/:taskId/comments/:commentId",
+    authenticatedUser,
+    checkOrganizationMemberShip,
+    deleteComment
+);
 export default router;
