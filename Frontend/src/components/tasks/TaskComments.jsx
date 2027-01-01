@@ -1,11 +1,27 @@
 import { useEffect, useState } from "react";
 import api from "../../services/api";
-
+import { useSelector } from "react-redux";
 function TaskComments({ task, onClose }) {
 // Comments State
 const [comments, setComments] = useState([]);
 const [isLoading, setIsLoading] = useState(false);
 const [error, setError] = useState("");
+const currentUser = useSelector((state) => state.auth.user);
+
+const currentOrganization = useSelector(
+    (state) => state.organization.currentOrganization
+);
+
+const isOrganizationAdmin = currentOrganization?.role === "organization_admin";
+
+const [editingCommentId, setEditingCommentId] = useState(null);
+const [editContent, setEditContent] = useState("");
+const [isUpdating, setIsUpdating] = useState(false);
+
+const [deletingCommentId, setDeletingCommentId] = useState(null);
+
+const [content, setContent] = useState("");
+const [isSubmitting, setIsSubmitting] = useState(false);
 
 // fetch task comments
 useEffect(() => {
@@ -31,7 +47,90 @@ useEffect(() => {
 
     fetchComments();
 }, [task._id]);
+const handleCreateComment = async (event) => {
+    event.preventDefault();
 
+    if (!content.trim()) {
+        setError("Comment cannot be empty");
+        return;
+    }
+
+    setIsSubmitting(true);
+    setError("");
+
+    try {
+        const response = await api.post(
+            `/tasks/${task._id}/comments`,
+            {
+                content: content.trim()
+            }
+        );
+
+        setComments((previousComments) => [
+            response.data.comment,
+            ...previousComments
+        ]);
+
+        setContent("");
+    } catch (error) {
+        setError(
+            error.response?.data?.message ||
+            "Failed to create comment"
+        );
+    } finally {
+        setIsSubmitting(false);
+    }
+};
+
+// Start editing a comment
+const handleStartEdit = (comment) => {
+    setEditingCommentId(comment._id);
+    setEditContent(comment.content);
+    setError("");
+};
+
+// Cancel editing
+const handleCancelEdit = () => {
+    setEditingCommentId(null);
+    setEditContent("");
+};
+
+// Update comment
+const handleUpdateComment = async (commentId) => {
+    if (!editContent.trim()) {
+        setError("Comment content is required");
+        return;
+    }
+
+    setIsUpdating(true);
+    setError("");
+
+    try {
+        const response = await api.patch(
+            `/tasks/${task._id}/comments/${commentId}`,
+            {
+                content: editContent.trim()
+            }
+        );
+
+        setComments((previousComments) =>
+            previousComments.map((comment) =>
+                comment._id === commentId
+                    ? response.data.comment
+                    : comment
+            )
+        );
+
+        handleCancelEdit();
+    } catch (error) {
+        setError(
+            error.response?.data?.message ||
+            "Failed to update comment"
+        );
+    } finally {
+        setIsUpdating(false);
+    }
+};
     return (
         <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4"
@@ -90,11 +189,37 @@ useEffect(() => {
                             Comments
                         </h3>
 
+
+
                         <span className="text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full">
                             Discussion
                         </span>
 
                     </div>
+                    <form onSubmit={handleCreateComment} className="mb-6">
+    <textarea
+        value={content}
+        onChange={(event) => setContent(event.target.value)}
+        placeholder="Write a comment..."
+        rows="3"
+        maxLength={2000}
+        className="w-full border border-slate-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"
+    />
+
+    <div className="flex justify-between items-center mt-2">
+        <span className="text-xs text-slate-400">
+            {content.length}/2000 characters
+        </span>
+
+        <button
+            type="submit"
+            disabled={isSubmitting || !content.trim()}
+            className="px-5 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50"
+        >
+            {isSubmitting ? "Posting..." : "Post Comment"}
+        </button>
+    </div>
+</form>
 
 {isLoading ? (
     <p className="text-center text-slate-500 py-8">
@@ -133,9 +258,52 @@ useEffect(() => {
                     </span>
                 </div>
 
-                <p className="text-sm text-slate-600 whitespace-pre-wrap">
-                    {comment.content}
-                </p>
+                {editingCommentId === comment._id ? (
+    <div className="mt-3">
+        <textarea
+            value={editContent}
+            onChange={(event) => setEditContent(event.target.value)}
+            maxLength={2000}
+            rows="3"
+            className="w-full border border-slate-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"
+        />
+
+        <div className="flex justify-end gap-2 mt-2">
+            <button
+                onClick={handleCancelEdit}
+                className="px-3 py-2 bg-slate-200 text-slate-700 rounded-lg"
+            >
+                Cancel
+            </button>
+
+            <button
+                onClick={() => handleUpdateComment(comment._id)}
+                disabled={isUpdating || !editContent.trim()}
+                className="px-3 py-2 bg-purple-600 text-white rounded-lg disabled:opacity-50"
+            >
+                {isUpdating ? "Saving..." : "Save"}
+            </button>
+        </div>
+    </div>
+) : (
+    <>
+        <p className="text-sm text-slate-600 whitespace-pre-wrap">
+            {comment.content}
+        </p>
+
+        {String(currentUser?._id || currentUser?.id) ===
+String(comment.userId?._id || comment.userId?.id) && (
+            <div className="flex justify-end mt-3">
+                <button
+                    onClick={() => handleStartEdit(comment)}
+                    className="text-sm text-blue-600 hover:text-blue-800 font-medium"
+                >
+                    Edit
+                </button>
+            </div>
+        )}
+    </>
+)}
             </div>
         ))}
     </div>
