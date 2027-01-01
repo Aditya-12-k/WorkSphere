@@ -1,4 +1,4 @@
-function TaskCard({ task,onEdit,onDelete,onStatusChange,onAssign }) {
+function TaskCard({ task,onEdit,onDelete,onStatusChange,onAssign,onComments }) {
     return (
         <div className="bg-white p-5 rounded-lg shadow-sm border">
             <h2 className="text-lg font-semibold text-slate-800">
@@ -65,6 +65,12 @@ function TaskCard({ task,onEdit,onDelete,onStatusChange,onAssign }) {
     className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
 >
     Assign Employee
+</button>
+<button
+    onClick={() => onComments(task)}
+    className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+>
+    Comments
 </button>
 </div>
 
