@@ -156,7 +156,7 @@ export const updateComment = async(req,res)=>{
         // Only comment author can update
         console.log("Comment userId:", comment.userId);
 console.log("Logged-in user:", req.user);
-        if(comment.userId.toString() !== req.user._Id.toString()){
+        if(comment.userId.toString() !== req.user._id.toString()){
             return res.status(403).json({
                 success:false,
                 message:"You can only edit your own comments"
@@ -171,10 +171,13 @@ console.log("Logged-in user:", req.user);
             message:"comment update successfully",
             comment
         });
-}catch(error){
+} catch (error) {
+    console.error("Update Comment Error:", error.stack);
+
     return res.status(500).json({
-        success:false,
-        message:error.message
+        success: false,
+        message: error.message
     });
 }
 }
+
