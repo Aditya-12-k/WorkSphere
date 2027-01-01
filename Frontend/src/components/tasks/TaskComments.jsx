@@ -131,6 +131,31 @@ const handleUpdateComment = async (commentId) => {
         setIsUpdating(false);
     }
 };
+const handleDeleteComment = async(commentId)=>{
+    const shouldDelete = window.confirm(
+        "Are you sure you want to delete this comment?"
+    );
+    if(!shouldDelete) return;
+    setDeletingCommentId(commentId);
+    setError("");
+    try{
+       await api.delete(
+        `/tasks/${task._id}/comments/${commentId}`
+       );
+       // ui se deleted comment remove karo
+       setComments((previousComments)=>
+        previousComments.filter(
+            (comment)=>comment._id !== commentId
+        ) 
+    );
+    }catch(error){
+        setError(
+            error.response?.data?.message || "Failed to delete comment"
+        );
+    }finally{
+        setDeletingCommentId(null);
+    }
+}
     return (
         <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4"
@@ -291,26 +316,47 @@ const handleUpdateComment = async (commentId) => {
             {comment.content}
         </p>
 
+{(
+    String(currentUser?._id || currentUser?.id) ===
+        String(comment.userId?._id || comment.userId?.id) ||
+    isOrganizationAdmin
+) && (
+    <div className="flex justify-end gap-3 mt-3">
+
+        {/* Edit button: sirf comment author ke liye */}
         {String(currentUser?._id || currentUser?.id) ===
-String(comment.userId?._id || comment.userId?.id) && (
-            <div className="flex justify-end mt-3">
-                <button
-                    onClick={() => handleStartEdit(comment)}
-                    className="text-sm text-blue-600 hover:text-blue-800 font-medium"
-                >
-                    Edit
-                </button>
-            </div>
+            String(comment.userId?._id || comment.userId?.id) && (
+            <button
+                onClick={() => handleStartEdit(comment)}
+                className="px-3 py-1 text-sm text-blue-600 hover:bg-blue-50 rounded-lg"
+            >
+                Edit
+            </button>
         )}
+
+        {/* Delete button: author ya organization admin ke liye */}
+        <button
+            onClick={() => handleDeleteComment(comment._id)}
+            disabled={deletingCommentId === comment._id}
+            className="px-3 py-1 text-sm text-red-600 hover:bg-red-50 rounded-lg disabled:opacity-50"
+        >
+            {deletingCommentId === comment._id
+                ? "Deleting..."
+                : "Delete"}
+        </button>
+
+    </div>
+)}
     </>
 )}
             </div>
         ))}
     </div>
 )}
-
-
                 </div>
+  
+
+
 
                 {/* Footer */}
                 <div className="flex justify-end p-5 bg-slate-50 border-t border-slate-200">
