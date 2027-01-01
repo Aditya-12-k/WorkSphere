@@ -181,3 +181,67 @@ console.log("Logged-in user:", req.user);
 }
 }
 
+// delete comment 
+export const deleteComment = async(req,res)=>{
+    try{
+        const {taskId,commentId} = req.params;
+        //validate task Id
+        if(!mongoose.Types.ObjectId.isValid(taskId)){
+            return res.status(400).json({
+                success:false,
+                message:"Invalid task Id"
+            });
+        }
+        // validate comment Id
+        if(!mongoose.Types.ObjectId.isValid(commentId)){
+            return res.status(400).json({
+                success:false,
+                message:"Invalid comment Id"
+            });
+        }
+        // check task belongs to current organization
+        const task = await Task.findOne({
+            _id:taskId,
+            organizationId:req.organizationId
+        });
+        if(!task){
+            return res.status(404).json({
+                success:false,
+                message:"Task not found"
+            });
+        }
+        // find comment
+        const comment = await Comment.findOne({
+            _id:commentId,
+            taskId,
+            organizationId:req.organizationId
+        });
+        if(!comment){
+            return res.status(404).json({
+                success:false,
+                message:"Comment not found"
+            });
+        }
+        // only author or organization admin can delete
+        const isAuthor  = comment.userId.toString()===req.user._id.toString();
+        const isOrganizationAdmin = req.organizationRole === "organization_admin";
+        if(!isAuthor && !isOrganizationAdmin){
+            return res.status(403).json({
+                success:false,
+                message:"You are not allowed to delete this comment"
+            });
+        }
+        // delete comment
+        await comment.deleteOne();
+        return res.status(200).json({
+            success:true,
+            message:"Comment deleted successfully"
+        });
+    }catch(error){
+        console.error("Delete comment error:",error.stack);
+        return res.status(500).json({
+            success:false,
+            message:error.message
+        });
+    }
+}
