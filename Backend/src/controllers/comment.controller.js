@@ -154,6 +154,8 @@ export const updateComment = async(req,res)=>{
             })
         }
         // Only comment author can update
+        console.log("Comment userId:", comment.userId);
+console.log("Logged-in user:", req.user);
         if(comment.userId.toString() !== req.user._Id.toString()){
             return res.status(403).json({
                 success:false,
