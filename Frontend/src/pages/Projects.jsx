@@ -438,14 +438,14 @@ const handleUpdateProject = async (e) => {
     }, []);
 
     return (
-        <div className="p-6">
+        <div className="w-full min-w-0">
 
             {/* Page Header */}
            {/* Page Header */}
-<div className="mb-6 flex justify-between items-center">
+<div className="mb-6 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
 
     <div>
-        <h1 className="text-2xl font-bold text-slate-800">
+        <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">
             Projects
         </h1>
 
@@ -456,7 +456,7 @@ const handleUpdateProject = async (e) => {
 
     <button
         onClick={() => setIsModalOpen(true)}
-        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg"
+        className="w-full sm:w-auto whitespace-nowrap shrink-0 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg"
     >
         + Create Project
     </button>
@@ -472,7 +472,7 @@ const handleUpdateProject = async (e) => {
 
             {/* Error */}
             {!isLoading && error && (
-                <p className="text-red-500">
+                <p className="text-red-500 break-words">
                     {error}
                 </p>
             )}
@@ -489,7 +489,7 @@ const handleUpdateProject = async (e) => {
             {/* Projects List */}
             {!isLoading && !error && projects.length > 0 && (
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
 
                     {projects.map((project) => (
 <ProjectCard

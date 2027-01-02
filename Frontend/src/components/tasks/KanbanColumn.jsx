@@ -10,7 +10,7 @@ function KanbanColumn({ column, children }) {
     return (
         <div
             ref={setNodeRef}
-            className={`rounded-xl p-4 border-t-4 transition-colors ${
+            className={`w-72 shrink-0 lg:w-auto lg:min-w-0 rounded-xl p-4 border-t-4 transition-colors ${
                 isOver ? "bg-blue-100" : "bg-slate-100"
             } ${column.color}`}
         >

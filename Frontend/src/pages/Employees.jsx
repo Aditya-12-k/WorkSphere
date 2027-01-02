@@ -151,11 +151,11 @@ const handleRemoveEmployee = async () => {
     }
 };
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 w-full min-w-0">
 
         {/* Page Header */}
         <div>
-            <h1 className="text-2xl font-bold text-slate-800">
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">
                 Employees
             </h1>
 
@@ -165,12 +165,12 @@ const handleRemoveEmployee = async () => {
         </div>
 
         {/* Employee Count */}
-        <div className="bg-white p-5 rounded-xl shadow-sm border">
+        <div className="bg-white p-4 sm:p-5 rounded-xl shadow-sm border">
             <p className="text-slate-500 text-sm">
                 Total Employees
             </p>
 
-            <h2 className="text-3xl font-bold mt-2">
+            <h2 className="text-2xl sm:text-3xl font-bold mt-2">
                 {employees.length}
             </h2>
         </div>
@@ -184,24 +184,24 @@ const handleRemoveEmployee = async () => {
 
         {/* Error */}
         {error && (
-            <p className="text-red-500">
+            <p className="text-red-500 break-words">
                 {error}
             </p>
         )}
 
         {/* Employee Table */}
         {!isLoading && !error && (
-            <div className="bg-white rounded-xl shadow-sm border overflow-x-auto">
+            <div className="bg-white rounded-xl shadow-sm border overflow-x-auto w-full">
 
-                <table className="w-full text-left">
+                <table className="w-full min-w-[680px] text-left">
 
                     <thead className="bg-slate-50 border-b">
                         <tr>
-                            <th className="p-4">Employee</th>
-                            <th className="p-4">Email</th>
-                            <th className="p-4">Role</th>
-                            <th className="p-4">Status</th>
-                            <th className="p-4">Action</th>
+                            <th className="p-3 sm:p-4 whitespace-nowrap">Employee</th>
+                            <th className="p-3 sm:p-4 whitespace-nowrap">Email</th>
+                            <th className="p-3 sm:p-4 whitespace-nowrap">Role</th>
+                            <th className="p-3 sm:p-4 whitespace-nowrap">Status</th>
+                            <th className="p-3 sm:p-4 whitespace-nowrap">Action</th>
                         </tr>
                     </thead>
 
@@ -215,21 +215,21 @@ const handleRemoveEmployee = async () => {
                                 >
 
                                     {/* Employee Name */}
-                                    <td className="p-4 font-medium">
+                                    <td className="p-3 sm:p-4 font-medium whitespace-nowrap">
                                         {employee.name}
                                     </td>
 
                                     {/* Email */}
-                                    <td className="p-4 text-slate-600">
+                                    <td className="p-3 sm:p-4 text-slate-600 whitespace-nowrap">
                                         {employee.email}
                                     </td>
 
                                     {/* Role */}
-                                    <td className="p-4">
+                                    <td className="p-3 sm:p-4 whitespace-nowrap">
 
                                         {employee.role === "organization_admin" ? (
 
-                                            <span className="font-medium text-purple-700">
+                                            <span className="font-medium text-purple-700 whitespace-nowrap">
                                                 Organization Admin
                                             </span>
 
@@ -260,10 +260,10 @@ const handleRemoveEmployee = async () => {
                                     </td>
 
                                     {/* Status */}
-                                    <td className="p-4">
+                                    <td className="p-3 sm:p-4 whitespace-nowrap">
 
                                         <span
-                                            className={`px-3 py-1 rounded-full text-sm ${
+                                            className={`inline-block whitespace-nowrap px-3 py-1 rounded-full text-sm ${
                                                 employee.status === "active"
                                                     ? "bg-green-100 text-green-700"
                                                     : "bg-red-100 text-red-700"
@@ -275,17 +275,17 @@ const handleRemoveEmployee = async () => {
                                     </td>
 
                                     {/* Action */}
-                                    <td className="p-4">
+                                    <td className="p-3 sm:p-4 whitespace-nowrap">
 
                                         {employee.role === "organization_admin" ? (
 
-                                            <span className="text-slate-400 text-sm">
+                                            <span className="text-slate-400 text-sm whitespace-nowrap">
                                                 Not Available
                                             </span>
 
                                         ) : (
 
-                                            <div className="flex items-center gap-2">
+                                            <div className="flex items-center gap-2 whitespace-nowrap">
 
                                                 {/* Suspend / Activate */}
                                                 <button
@@ -297,7 +297,7 @@ const handleRemoveEmployee = async () => {
                                                                 : "active"
                                                         )
                                                     }
-                                                    className={`px-4 py-2 rounded-lg text-sm font-medium ${
+                                                    className={`px-3 sm:px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap ${
                                                         employee.status === "active"
                                                             ? "bg-red-100 text-red-700 hover:bg-red-200"
                                                             : "bg-green-100 text-green-700 hover:bg-green-200"
@@ -313,7 +313,7 @@ const handleRemoveEmployee = async () => {
                                                     onClick={() =>
                                                         setSelectedEmployee(employee)
                                                     }
-                                                    className="px-4 py-2 rounded-lg text-sm font-medium bg-red-600 text-white hover:bg-red-700"
+                                                    className="px-3 sm:px-4 py-2 rounded-lg text-sm font-medium bg-red-600 text-white hover:bg-red-700 whitespace-nowrap"
                                                 >
                                                     Remove
                                                 </button>
@@ -350,27 +350,27 @@ const handleRemoveEmployee = async () => {
         {/* Remove Employee Confirmation Dialog */}
         {selectedEmployee && (
 
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
 
-                <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
+                <div className="bg-white rounded-xl p-5 sm:p-6 w-full max-w-md max-h-[90vh] overflow-y-auto shadow-xl">
 
                     <h2 className="text-xl font-bold text-slate-800">
                         Remove Employee
                     </h2>
 
-                    <p className="text-slate-600 mt-3">
+                    <p className="text-slate-600 mt-3 break-words">
                         Are you sure you want to remove{" "}
                         <strong>{selectedEmployee.name}</strong>
                         {" "}from this organization?
                     </p>
 
-                    <div className="flex justify-end gap-3 mt-6">
+                    <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 mt-6">
 
                         {/* Cancel */}
                         <button
                             onClick={() => setSelectedEmployee(null)}
                             disabled={isRemoving}
-                            className="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 disabled:opacity-50"
+                            className="w-full sm:w-auto px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 disabled:opacity-50"
                         >
                             Cancel
                         </button>
@@ -379,7 +379,7 @@ const handleRemoveEmployee = async () => {
                         <button
                             onClick={handleRemoveEmployee}
                             disabled={isRemoving}
-                            className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+                            className="w-full sm:w-auto px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
                         >
                             {isRemoving
                                 ? "Removing..."

@@ -9,23 +9,23 @@ function ProjectCard({
 }) {
 
     return (
-        <div className="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <div className="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col min-w-0">
 
-            <h2 className="text-lg font-semibold text-slate-800">
+            <h2 className="text-lg font-semibold text-slate-800 break-words">
                 {project.name}
             </h2>
 
-            <p className="text-sm text-slate-500 mt-2">
+            <p className="text-sm text-slate-500 mt-2 break-words">
                 {project.description}
             </p>
 
-            <div className="mt-4">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
 
                 <span className="text-sm text-slate-500">
                     Status:
                 </span>
 
-                <span className="ml-2 px-3 py-1 rounded-full text-xs bg-blue-100 text-blue-700">
+                <span className="px-3 py-1 rounded-full text-xs bg-blue-100 text-blue-700 capitalize">
                     {project.status}
                 </span>
 
@@ -61,14 +61,14 @@ function ProjectCard({
     )}
 
 </div>
-            <div className="mt-4 text-sm text-slate-500">
+            <div className="mt-4 text-sm text-slate-500 space-y-1">
 
-                <p>
+                <p className="break-words">
                     Project Manager:{" "}
                     {project.projectManager?.name || "Not Assigned"}
                 </p>
 
-                <p className="mt-1">
+                <p>
                     Due Date:{" "}
                     {project.dueDate
                         ? new Date(project.dueDate).toLocaleDateString()
@@ -91,7 +91,7 @@ function ProjectCard({
 
                 <span
                     key={employee._id || employee.id || index}
-                    className="px-3 py-1 text-xs bg-emerald-100 text-emerald-700 rounded-full"
+                    className="px-3 py-1 text-xs bg-emerald-100 text-emerald-700 rounded-full break-words"
                 >
                     {employee.name}
                 </span>
@@ -108,32 +108,34 @@ function ProjectCard({
 
     )}
 
-</div><button
-    onClick={() => onEditProject(project)}
-    className="mt-4 w-full bg-amber-500 hover:bg-amber-600 text-white py-2 rounded-lg"
->
-    Edit Project
-</button>
-            <button
-                onClick={() => onAssignManager(project)}
-                className="mt-4 w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg"
-            >
-                Assign Manager
-            </button>
-
-            <button
-                onClick={() => onAssignEmployees(project)}
-                className="mt-2 w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg"
-            >
-                Assign Employees
-            </button>
-            {/* Delete Project */}
-            <button
-                onClick={() => onDeleteProject(project)}
-                className="mt-2 w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg"
-            >
-                Delete Project
-            </button>
+</div>
+            <div className="mt-auto pt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                    onClick={() => onEditProject(project)}
+                    className="w-full bg-amber-500 hover:bg-amber-600 text-white py-2 px-3 rounded-lg text-sm font-medium"
+                >
+                    Edit Project
+                </button>
+                <button
+                    onClick={() => onAssignManager(project)}
+                    className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-3 rounded-lg text-sm font-medium"
+                >
+                    Assign Manager
+                </button>
+                <button
+                    onClick={() => onAssignEmployees(project)}
+                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-3 rounded-lg text-sm font-medium"
+                >
+                    Assign Employees
+                </button>
+                {/* Delete Project */}
+                <button
+                    onClick={() => onDeleteProject(project)}
+                    className="w-full bg-red-600 hover:bg-red-700 text-white py-2 px-3 rounded-lg text-sm font-medium"
+                >
+                    Delete Project
+                </button>
+            </div>
         </div>
     );
 }

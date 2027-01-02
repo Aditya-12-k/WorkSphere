@@ -16,11 +16,11 @@ function AssignEmployeesModal({
 
     return (
 
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
 
-            <div className="bg-white w-full max-w-md p-6 rounded-xl shadow-lg">
+            <div className="bg-white w-full max-w-md max-h-[90vh] overflow-y-auto p-5 sm:p-6 rounded-xl shadow-lg">
 
-                <div className="flex justify-between items-center mb-5">
+                <div className="flex justify-between items-center gap-3 mb-5">
 
                     <h2 className="text-xl font-bold text-slate-800">
                         Assign Employees
@@ -28,14 +28,14 @@ function AssignEmployeesModal({
 
                     <button
                         onClick={onClose}
-                        className="text-slate-500 hover:text-red-500 text-xl"
+                        className="shrink-0 text-slate-500 hover:text-red-500 text-xl"
                     >
                         ✕
                     </button>
 
                 </div>
 
-                <p className="text-sm text-slate-500 mb-4">
+                <p className="text-sm text-slate-500 mb-4 break-words">
                     Project: {project?.name}
                 </p>
 
@@ -46,7 +46,7 @@ function AssignEmployeesModal({
                 )}
 
                 {error && (
-                    <p className="text-red-500 text-sm">
+                    <p className="text-red-500 text-sm break-words">
                         {error}
                     </p>
                 )}
@@ -75,6 +75,7 @@ function AssignEmployeesModal({
 
                                     <input
                                         type="checkbox"
+                                        className="shrink-0"
                                         checked={selectedEmployees.includes(employee.id)}
                                         onChange={(e) => {
 
@@ -98,12 +99,12 @@ function AssignEmployeesModal({
                                         }}
                                     />
 
-                                    <div>
-                                        <p className="font-medium text-slate-800">
+                                    <div className="min-w-0">
+                                        <p className="font-medium text-slate-800 break-words">
                                             {employee.name}
                                         </p>
 
-                                        <p className="text-xs text-slate-500">
+                                        <p className="text-xs text-slate-500 capitalize">
                                             {employee.role.replace("_", " ")}
                                         </p>
                                     </div>
@@ -116,11 +117,11 @@ function AssignEmployeesModal({
                     )
                 }
 
-                <div className="flex justify-end gap-3 mt-6">
+                <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 mt-6">
 
                     <button
                         onClick={onClose}
-                        className="bg-slate-200 hover:bg-slate-300 px-4 py-2 rounded-lg"
+                        className="w-full sm:w-auto bg-slate-200 hover:bg-slate-300 px-4 py-2 rounded-lg"
                     >
                         Cancel
                     </button>
@@ -132,7 +133,7 @@ function AssignEmployeesModal({
         selectedEmployees.length === 0 ||
         isAssigning
     }
-    className="bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-300 text-white px-4 py-2 rounded-lg"
+    className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-300 text-white px-4 py-2 rounded-lg"
 >
     {isAssigning ? "Assigning..." : "Assign Employees"}
 </button>

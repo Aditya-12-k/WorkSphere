@@ -41,11 +41,11 @@ function Login() {
 };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-6">
 
             <form
                 onSubmit={handleLogin}
-                className="bg-white p-8 rounded-xl shadow-md w-full max-w-md"
+                className="bg-white p-6 sm:p-8 rounded-xl shadow-md w-full max-w-md"
             >
 
                 <h1 className="text-2xl font-bold mb-6">

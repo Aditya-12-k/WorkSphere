@@ -36,56 +36,56 @@ function Dashboard() {
         fetchEmployees()
     },[])
     return (
-    <main className="flex-1 min-w-0 bg-slate-50 p-4 md:p-6 lg:p-8">
+    <div className="w-full min-w-0">
 
-            <h1 className="text-3xl font-bold text-slate-900">
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
                 Dashboard
             </h1>
 
             <p className="text-slate-500 mt-2">
                 Welcome back! Here's your workspace overview.
             </p>
-            <p className="text-sm text-blue-600 font-medium mt-3">
-                Today:{currentDate}
+            <p className="text-sm text-blue-600 font-medium mt-3 break-words">
+                Today: {currentDate}
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mt-6 sm:mt-8">
 
-                <div className="bg-white p-6 rounded-xl border border-slate-200">
+                <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200">
                     <p className="text-sm text-slate-500">
                         Total Employees
                     </p>
 
-                    <h2 className="text-3xl font-bold mt-2">
+                    <h2 className="text-2xl sm:text-3xl font-bold mt-2">
                         25
                     </h2>
                 </div>
 
-                <div className="bg-white p-6 rounded-xl border border-slate-200">
+                <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200">
                     <p className="text-sm text-slate-500">
                         Active Projects
                     </p>
 
-                    <h2 className="text-3xl font-bold mt-2">
+                    <h2 className="text-2xl sm:text-3xl font-bold mt-2">
                         8
                     </h2>
                 </div>
 
-                <div className="bg-white p-6 rounded-xl border border-slate-200">
+                <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200">
                     <p className="text-sm text-slate-500">
                         Pending Tasks
                     </p>
 
-                    <h2 className="text-3xl font-bold mt-2">
+                    <h2 className="text-2xl sm:text-3xl font-bold mt-2">
                         15
                     </h2>
                 </div>
 
-                <div className="bg-white p-6 rounded-xl border border-slate-200">
+                <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200">
                     <p className="text-sm text-slate-500">
                         Completed Tasks
                     </p>
 
-                    <h2 className="text-3xl font-bold mt-2">
+                    <h2 className="text-2xl sm:text-3xl font-bold mt-2">
                         42
                     </h2>
                 </div>
@@ -96,7 +96,7 @@ function Dashboard() {
 
         
             
-<div className="bg-white rounded-xl border border-slate-200 p-6 mt-8">
+<div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 mt-6 sm:mt-8">
 
     <h2 className="text-xl font-bold text-slate-900 mb-5">
         Team Members
@@ -109,7 +109,7 @@ function Dashboard() {
     )}
 
     {error && (
-        <p className="text-red-600">
+        <p className="text-red-600 break-words">
             {error}
         </p>
     )}
@@ -122,20 +122,20 @@ function Dashboard() {
 
                 <div
                     key={employee.id}
-                    className="flex items-center justify-between border-b border-slate-100 pb-3"
+                    className="flex items-start sm:items-center justify-between gap-3 border-b border-slate-100 pb-3"
                 >
 
-                    <div>
-                        <h3 className="font-semibold text-slate-800">
+                    <div className="min-w-0 flex-1">
+                        <h3 className="font-semibold text-slate-800 break-words">
                             {employee.name}
                         </h3>
 
-                        <p className="text-sm text-slate-500">
+                        <p className="text-sm text-slate-500 break-words">
                             {employee.email}
                         </p>
                     </div>
 
-                    <span className="text-sm text-green-600 font-medium">
+                    <span className="shrink-0 text-sm text-green-600 font-medium">
                         Active
                     </span>
 
@@ -148,7 +148,7 @@ function Dashboard() {
     )}
 
 </div>
-        </main>
+        </div>
         
     );
 }

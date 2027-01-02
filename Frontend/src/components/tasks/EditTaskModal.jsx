@@ -43,9 +43,9 @@ function EditTaskModal({ task, onClose, onSubmit, projects, employees }) {
 
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-xl shadow-lg w-full max-w-xl p-6">
+            <div className="bg-white rounded-xl shadow-lg w-full max-w-xl max-h-[90vh] overflow-y-auto p-5 sm:p-6">
 
-                <div className="flex justify-between items-center mb-6">
+                <div className="flex justify-between items-center gap-3 mb-6">
                     <h2 className="text-xl font-bold text-slate-800">
                         Edit Task
                     </h2>
@@ -53,7 +53,7 @@ function EditTaskModal({ task, onClose, onSubmit, projects, employees }) {
                     <button
                         type="button"
                         onClick={onClose}
-                        className="text-slate-500 hover:text-red-500 text-xl"
+                        className="shrink-0 text-slate-500 hover:text-red-500 text-xl"
                     >
                         &times;
                     </button>
@@ -95,49 +95,51 @@ function EditTaskModal({ task, onClose, onSubmit, projects, employees }) {
                         />
                     </div>
 
-                    {/* Project */}
-                    <div>
-                        <label className="block text-sm font-medium mb-1">
-                            Project
-                        </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {/* Project */}
+                        <div>
+                            <label className="block text-sm font-medium mb-1">
+                                Project
+                            </label>
 
-                        <select
-                            name="projectId"
-                            value={formData.projectId}
-                            onChange={handleChange}
-                            required
-                            className="w-full border rounded-lg p-2"
-                        >
-                            <option value="">Select Project</option>
+                            <select
+                                name="projectId"
+                                value={formData.projectId}
+                                onChange={handleChange}
+                                required
+                                className="w-full border rounded-lg p-2"
+                            >
+                                <option value="">Select Project</option>
 
-                            {projects?.map((project) => (
-                                <option key={project._id} value={project._id}>
-                                    {project.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+                                {projects?.map((project) => (
+                                    <option key={project._id} value={project._id}>
+                                        {project.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
 
-                    {/* Employee */}
-                    <div>
-                        <label className="block text-sm font-medium mb-1">
-                            Assign Employee
-                        </label>
+                        {/* Employee */}
+                        <div>
+                            <label className="block text-sm font-medium mb-1">
+                                Assign Employee
+                            </label>
 
-                        <select
-                            name="assignedTo"
-                            value={formData.assignedTo}
-                            onChange={handleChange}
-                            className="w-full border rounded-lg p-2"
-                        >
-                            <option value="">Unassigned</option>
+                            <select
+                                name="assignedTo"
+                                value={formData.assignedTo}
+                                onChange={handleChange}
+                                className="w-full border rounded-lg p-2"
+                            >
+                                <option value="">Unassigned</option>
 
-                            {employees?.map((employee) => (
-                                <option key={employee.id} value={employee.id}>
-                                    {employee.name}
-                                </option>
-                            ))}
-                        </select>
+                                {employees?.map((employee) => (
+                                    <option key={employee.id} value={employee.id}>
+                                        {employee.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
                     </div>
 
                     {/* Priority */}
@@ -159,51 +161,53 @@ function EditTaskModal({ task, onClose, onSubmit, projects, employees }) {
                         </select>
                     </div>
 
-                    {/* Start Date */}
-                    <div>
-                        <label className="block text-sm font-medium mb-1">
-                            Start Date
-                        </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {/* Start Date */}
+                        <div>
+                            <label className="block text-sm font-medium mb-1">
+                                Start Date
+                            </label>
 
-                        <input
-                            type="date"
-                            name="startDate"
-                            value={formData.startDate}
-                            onChange={handleChange}
-                            required
-                            className="w-full border rounded-lg p-2"
-                        />
-                    </div>
+                            <input
+                                type="date"
+                                name="startDate"
+                                value={formData.startDate}
+                                onChange={handleChange}
+                                required
+                                className="w-full border rounded-lg p-2"
+                            />
+                        </div>
 
-                    {/* Due Date */}
-                    <div>
-                        <label className="block text-sm font-medium mb-1">
-                            Due Date
-                        </label>
+                        {/* Due Date */}
+                        <div>
+                            <label className="block text-sm font-medium mb-1">
+                                Due Date
+                            </label>
 
-                        <input
-                            type="date"
-                            name="dueDate"
-                            value={formData.dueDate}
-                            onChange={handleChange}
-                            required
-                            className="w-full border rounded-lg p-2"
-                        />
+                            <input
+                                type="date"
+                                name="dueDate"
+                                value={formData.dueDate}
+                                onChange={handleChange}
+                                required
+                                className="w-full border rounded-lg p-2"
+                            />
+                        </div>
                     </div>
 
                     {/* Buttons */}
-                    <div className="flex justify-end gap-3 pt-4">
+                    <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-4">
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-4 py-2 border rounded-lg hover:bg-slate-100"
+                            className="w-full sm:w-auto px-4 py-2 border rounded-lg hover:bg-slate-100"
                         >
                             Cancel
                         </button>
 
                         <button
                             type="submit"
-                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                            className="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                         >
                             Update Task
                         </button>

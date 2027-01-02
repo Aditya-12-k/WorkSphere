@@ -73,15 +73,15 @@ function Register() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-100 px-4">
+        <div className="min-h-screen flex items-center justify-center bg-slate-100 px-4 py-8">
 
-            <div className="w-full max-w-md bg-white p-8 rounded-xl shadow-lg">
+            <div className="w-full max-w-md bg-white p-6 sm:p-8 rounded-xl shadow-lg">
 
-                <h1 className="text-3xl font-bold text-slate-900 text-center">
+                <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 text-center">
                     Create Account
                 </h1>
 
-                <p className="text-slate-500 text-center mt-2 mb-8">
+                <p className="text-slate-500 text-center mt-2 mb-6 sm:mb-8">
                     Join WorkSphere and manage your work smarter.
                 </p>
 

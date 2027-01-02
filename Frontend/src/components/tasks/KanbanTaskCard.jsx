@@ -36,20 +36,20 @@ function KanbanTaskCard({ task , onEdit,
 >
     ⠿ Drag Task
 </button>
-            <h3 className="font-semibold text-slate-800">
+            <h3 className="font-semibold text-slate-800 break-words">
                 {task.title}
             </h3>
 
-            <p className="text-sm text-slate-500 mt-2">
+            <p className="text-sm text-slate-500 mt-2 break-words">
                 {task.description}
             </p>
 
-            <div className="mt-3 text-sm">
-                <p>
+            <div className="mt-3 text-sm space-y-1">
+                <p className="capitalize">
                     <strong>Priority:</strong> {task.priority}
                 </p>
 
-                <p>
+                <p className="break-words">
                     <strong>Assigned To:</strong>{" "}
                     {task.assignedTo?.name || "Not Assigned"}
                 </p>

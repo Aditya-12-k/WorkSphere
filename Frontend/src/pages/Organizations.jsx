@@ -98,15 +98,15 @@ const {organizations,currentOrganization} = useSelector(
 
  
     return (
-    <div className="p-6">
+    <div className="w-full min-w-0">
 
         {/* Page Heading */}
-        <h1 className="text-2xl font-bold text-slate-800 mb-6">
+        <h1 className="text-2xl sm:text-3xl font-bold text-slate-800 mb-6">
             Organizations
         </h1>
 
         {/* Create Organization Form */}
-        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm mb-8">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm mb-6 sm:mb-8">
 
             <h2 className="text-xl font-semibold text-slate-800 mb-4">
                 Create Organization
@@ -114,56 +114,60 @@ const {organizations,currentOrganization} = useSelector(
 
             <form onSubmit={handleSubmit} className="space-y-4">
 
-                <div>
-                    <label className="block text-sm font-medium mb-1">
-                        Organization Name
-                    </label>
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
 
-                    <input
-                        type="text"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Enter organization name"
-                        className="w-full border border-slate-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                </div>
+                    <div>
+                        <label className="block text-sm font-medium mb-1">
+                            Organization Name
+                        </label>
 
-                <div>
-                    <label className="block text-sm font-medium mb-1">
-                        Organization Email
-                    </label>
+                        <input
+                            type="text"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            placeholder="Enter organization name"
+                            className="w-full border border-slate-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                    </div>
 
-                    <input
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="Enter organization email"
-                        className="w-full border border-slate-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                </div>
+                    <div>
+                        <label className="block text-sm font-medium mb-1">
+                            Organization Email
+                        </label>
 
-                <div>
-                    <label className="block text-sm font-medium mb-1">
-                        Organization Logo URL
-                    </label>
+                        <input
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="Enter organization email"
+                            className="w-full border border-slate-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                    </div>
 
-                    <input
-                        type="text"
-                        value={logo}
-                        onChange={(e) => setLogo(e.target.value)}
-                        placeholder="Enter logo URL"
-                        className="w-full border border-slate-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
-                    />
+                    <div className="md:col-span-2 xl:col-span-1">
+                        <label className="block text-sm font-medium mb-1">
+                            Organization Logo URL
+                        </label>
+
+                        <input
+                            type="text"
+                            value={logo}
+                            onChange={(e) => setLogo(e.target.value)}
+                            placeholder="Enter logo URL"
+                            className="w-full border border-slate-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                    </div>
+
                 </div>
 
                 {error && (
-                    <p className="text-red-600 text-sm">
+                    <p className="text-red-600 text-sm break-words">
                         {error}
                     </p>
                 )}
 
                 {success && (
-                    <p className="text-green-600 text-sm">
+                    <p className="text-green-600 text-sm break-words">
                         {success}
                     </p>
                 )}
@@ -171,7 +175,7 @@ const {organizations,currentOrganization} = useSelector(
                 <button
                     type="submit"
                     disabled={isLoading}
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-lg disabled:opacity-50"
+                    className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-lg disabled:opacity-50"
                 >
                     {isLoading ? "Creating..." : "Create Organization"}
                 </button>
@@ -188,7 +192,7 @@ const {organizations,currentOrganization} = useSelector(
 
             {/* Selected Organization */}
             {currentOrganization && (
-                <p className="text-green-600 mb-4 font-medium">
+                <p className="text-green-600 mb-4 font-medium break-words">
                     Selected Organization: {currentOrganization.name}
                 </p>
             )}
@@ -200,7 +204,7 @@ const {organizations,currentOrganization} = useSelector(
             )}
 
             {fetchError && (
-                <p className="text-red-600 mb-4">
+                <p className="text-red-600 mb-4 break-words">
                     {fetchError}
                 </p>
             )}
@@ -212,7 +216,7 @@ const {organizations,currentOrganization} = useSelector(
             )}
 
             {/* Organization Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
 
                 {organizations.map((organization) => (
 
@@ -226,7 +230,7 @@ onClick={() => {
         organization.id
     );
 }}
-                        className={`bg-white border rounded-xl p-5 shadow-sm cursor-pointer transition
+                        className={`min-w-0 bg-white border rounded-xl p-4 sm:p-5 shadow-sm cursor-pointer transition
                             ${
                                 currentOrganization?.id === organization.id
                                     ? "border-blue-600 ring-2 ring-blue-200"
@@ -234,16 +238,16 @@ onClick={() => {
                             }`}
                     >
 
-                        <h3 className="text-lg font-bold text-slate-800">
+                        <h3 className="text-lg font-bold text-slate-800 break-words">
                             {organization.name}
                         </h3>
 
-                        <p className="text-slate-500 mt-2">
+                        <p className="text-slate-500 mt-2 break-words">
                             {organization.email || "No email available"}
                         </p>
 
                         <div className="mt-4">
-                            <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm">
+                            <span className="inline-block bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm capitalize">
                                 {organization.role.replaceAll("_", " ")}
                             </span>
                         </div>

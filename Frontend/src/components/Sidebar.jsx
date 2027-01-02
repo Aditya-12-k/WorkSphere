@@ -26,22 +26,49 @@ function Sidebar({ isOpen, closeSidebar }) {
     ];
 
     return (
-        <aside
-            className={`
-                ${isOpen ? "block" : "hidden"}
-                md:block
-                w-64
-                min-h-screen
-                bg-white
-                border-r
-                border-slate-200
-                p-4
-            `}
-        >
+    <aside
+    className={`
+        fixed
+        top-16
+        bottom-0
+        left-0
+        z-40
+        w-64
+        max-w-[80vw]
+        bg-white
+        border-r
+        border-slate-200
+        p-4
+        overflow-y-auto
+        transition-transform
+        duration-300
+        ease-in-out
 
-            <h2 className="text-xl font-bold mb-6">
-                WorkSphere
-            </h2>
+        ${isOpen ? "translate-x-0" : "-translate-x-full"}
+
+        lg:sticky
+        lg:top-16
+        lg:h-[calc(100vh-4rem)]
+        lg:max-w-none
+        lg:translate-x-0
+        lg:shrink-0
+    `}
+>
+
+            <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-bold">
+                    WorkSphere
+                </h2>
+
+                <button
+                    type="button"
+                    onClick={closeSidebar}
+                    aria-label="Close menu"
+                    className="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 text-lg leading-none"
+                >
+                    ✕
+                </button>
+            </div>
 
             <nav className="space-y-2">
 
@@ -58,6 +85,7 @@ function Sidebar({ isOpen, closeSidebar }) {
                             py-3
                             rounded-lg
                             font-medium
+                            capitalize
                             transition-colors
                             ${
                                 isActive

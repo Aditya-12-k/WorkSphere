@@ -2,10 +2,10 @@
 function CreateTaskModal({ onClose, onSubmit,projects,employees }) {
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-xl shadow-lg w-full max-w-xl p-6">
+            <div className="bg-white rounded-xl shadow-lg w-full max-w-xl max-h-[90vh] overflow-y-auto p-5 sm:p-6">
 
                 {/* Modal Header */}
-                <div className="flex justify-between items-center mb-6">
+                <div className="flex justify-between items-center gap-3 mb-6">
                     <h2 className="text-xl font-bold text-slate-800">
                         Create New Task
                     </h2>
@@ -13,7 +13,7 @@ function CreateTaskModal({ onClose, onSubmit,projects,employees }) {
                     <button
                         type="button"
                         onClick={onClose}
-                        className="text-slate-500 hover:text-red-500 text-xl"
+                        className="shrink-0 text-slate-500 hover:text-red-500 text-xl"
                     >
                         &times;
                     </button>
@@ -50,98 +50,104 @@ function CreateTaskModal({ onClose, onSubmit,projects,employees }) {
                             className="w-full border rounded-lg p-2 outline-none focus:ring-2 focus:ring-blue-500"
                         />
                     </div>
-{/* Select Project */}
-<div>
-    <label className="block text-sm font-medium mb-1">
-        Project
-    </label>
 
-    <select
-        name="projectId"
-        required
-        className="w-full border rounded-lg p-2"
-    >
-        <option value="">Select Project</option>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {/* Select Project */}
+                        <div>
+                            <label className="block text-sm font-medium mb-1">
+                                Project
+                            </label>
 
-        {projects?.map((project) => (
-            <option key={project._id} value={project._id}>
-                {project.name}
-            </option>
-        ))}
-    </select>
-</div>
+                            <select
+                                name="projectId"
+                                required
+                                className="w-full border rounded-lg p-2"
+                            >
+                                <option value="">Select Project</option>
 
-{/* Assign Employee */}
-<div>
-    <label className="block text-sm font-medium mb-1">
-        Assign Employee
-    </label>
+                                {projects?.map((project) => (
+                                    <option key={project._id} value={project._id}>
+                                        {project.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
 
-    <select
-        name="assignedTo"
-        className="w-full border rounded-lg p-2"
-    >
-        <option value="">Unassigned</option>
+                        {/* Assign Employee */}
+                        <div>
+                            <label className="block text-sm font-medium mb-1">
+                                Assign Employee
+                            </label>
 
-       {employees?.map((employee) => (
-    <option key={employee.id} value={employee.id}>
-        {employee.name}
-    </option>
-))}
-    </select>
-</div>
+                            <select
+                                name="assignedTo"
+                                className="w-full border rounded-lg p-2"
+                            >
+                                <option value="">Unassigned</option>
 
-{/* Priority */}
-<div>
-    <label className="block text-sm font-medium mb-1">
-        Priority
-    </label>
+                                {employees?.map((employee) => (
+                                    <option key={employee.id} value={employee.id}>
+                                        {employee.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
 
-    <select
-        name="priority"
-        defaultValue="medium"
-        className="w-full border rounded-lg p-2"
-    >
-        <option value="low">Low</option>
-        <option value="medium">Medium</option>
-        <option value="high">High</option>
-        <option value="urgent">Urgent</option>
-    </select>
-</div>
+                    {/* Priority */}
+                    <div>
+                        <label className="block text-sm font-medium mb-1">
+                            Priority
+                        </label>
 
-{/* Start Date */}
-<div>
-    <label className="block text-sm font-medium mb-1">
-        Start Date
-    </label>
+                        <select
+                            name="priority"
+                            defaultValue="medium"
+                            className="w-full border rounded-lg p-2"
+                        >
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </div>
 
-    <input
-        type="date"
-        name="startDate"
-        required
-        className="w-full border rounded-lg p-2"
-    />
-</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {/* Start Date */}
+                        <div>
+                            <label className="block text-sm font-medium mb-1">
+                                Start Date
+                            </label>
 
-{/* Due Date */}
-<div>
-    <label className="block text-sm font-medium mb-1">
-        Due Date
-    </label>
+                            <input
+                                type="date"
+                                name="startDate"
+                                required
+                                className="w-full border rounded-lg p-2"
+                            />
+                        </div>
 
-    <input
-        type="date"
-        name="dueDate"
-        required
-        className="w-full border rounded-lg p-2"
-    />
-</div>
+                        {/* Due Date */}
+                        <div>
+                            <label className="block text-sm font-medium mb-1">
+                                Due Date
+                            </label>
+
+                            <input
+                                type="date"
+                                name="dueDate"
+                                required
+                                className="w-full border rounded-lg p-2"
+                            />
+                        </div>
+                    </div>
+
                     {/* Form Actions */}
-                    <div className="flex justify-end gap-3 pt-4">
+                    <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-4">
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-4 py-2 border rounded-lg hover:bg-slate-100"
+                            className="w-full sm:w-auto px-4 py-2 border rounded-lg hover:bg-slate-100"
                         >
                             Cancel
                         </button>
@@ -150,7 +156,7 @@ function CreateTaskModal({ onClose, onSubmit,projects,employees }) {
 
                         <button
                             type="submit"
-                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                            className="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                         >
                             Create Task
                         </button>

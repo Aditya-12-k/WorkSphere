@@ -340,118 +340,129 @@ const paginatedTasks = filteredTasks.slice(
 );
 
     return (
-        <div className="p-6">
+        <div className="w-full min-w-0">
 
             {/* Page Header */}
             <div className="mb-6">
 
-                <h1 className="text-2xl font-bold text-slate-800">
-                    Tasks
-                </h1>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">
+                            Tasks
+                        </h1>
 
-                <p className="text-slate-500 mt-2">
-                    Manage your assigned tasks.
-                </p>
-                <div className="flex flex-col md:flex-row md:items-center gap-4 mt-4">
-                <input
-    type="text"
-    placeholder="Search tasks by title or description..."
-    value={searchTerm}
-    onChange={(event) => setSearchTerm(event.target.value)}
-    className=" w-full md:w-96 px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-/>
+                        <p className="text-slate-500 mt-2">
+                            Manage your assigned tasks.
+                        </p>
+                    </div>
 
-{/* Status Filter */}
-<select
-    value={selectedStatus}
-    onChange={(event) => setSelectedStatus(event.target.value)}
-    className="px-4 py-2 border border-slate-300 rounded-lg bg-white"
->
-    <option value="">All Status</option>
-    <option value="todo">To Do</option>
-    <option value="in_progress">In Progress</option>
-    <option value="review">Review</option>
-    <option value="completed">Completed</option>
-</select>
+                    <button
+                        onClick={() => setIsCreateModalOpen(true)}
+                        className="w-full sm:w-auto whitespace-nowrap shrink-0 px-4 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                    >
+                        + Create Task
+                    </button>
+                </div>
 
-{/* Priority Filter */}
-<select
-    value={selectedPriority}
-    onChange={(event) => setSelectedPriority(event.target.value)}
-    className="px-4 py-2 border border-slate-300 rounded-lg bg-white"
->
-    <option value="">All Priorities</option>
-    <option value="low">Low</option>
-    <option value="medium">Medium</option>
-    <option value="high">High</option>
-    <option value="urgent">Urgent</option>
-</select>
-{/* Employee Filter */}
-<select
-    value={selectedEmployee}
-    onChange={(event) => setSelectedEmployee(event.target.value)}
-    className="px-4 py-2 border border-slate-300 rounded-lg bg-white"
->
-    <option value="">All Employees</option>
+                {/* Filters */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 mt-5">
+                    <input
+                        type="text"
+                        placeholder="Search tasks by title or description..."
+                        value={searchTerm}
+                        onChange={(event) => setSearchTerm(event.target.value)}
+                        className="w-full min-w-0 px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 sm:col-span-2 lg:col-span-3 xl:col-span-1"
+                    />
 
-    {employees.map((employee) => (
-        <option key={employee.id} value={employee.id}>
-            {employee.name}
-        </option>
-    ))}
-</select>
+                    {/* Status Filter */}
+                    <select
+                        value={selectedStatus}
+                        onChange={(event) => setSelectedStatus(event.target.value)}
+                        className="w-full min-w-0 px-4 py-2 border border-slate-300 rounded-lg bg-white"
+                    >
+                        <option value="">All Status</option>
+                        <option value="todo">To Do</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="review">Review</option>
+                        <option value="completed">Completed</option>
+                    </select>
 
-{/* Project Filter */}
-<select
-    value={selectedProject}
-    onChange={(event) => setSelectedProject(event.target.value)}
-    className="px-4 py-2 border border-slate-300 rounded-lg bg-white"
->
-    <option value="">All Projects</option>
+                    {/* Priority Filter */}
+                    <select
+                        value={selectedPriority}
+                        onChange={(event) => setSelectedPriority(event.target.value)}
+                        className="w-full min-w-0 px-4 py-2 border border-slate-300 rounded-lg bg-white"
+                    >
+                        <option value="">All Priorities</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
 
-    {projects.map((project) => (
-        <option key={project._id} value={project._id}>
-            {project.name}
-        </option>
-    ))}
-</select>
-<button
-    onClick={handleClearFilters}
-    className="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300"
->
-    Clear Filters
-</button>
+                    {/* Employee Filter */}
+                    <select
+                        value={selectedEmployee}
+                        onChange={(event) => setSelectedEmployee(event.target.value)}
+                        className="w-full min-w-0 px-4 py-2 border border-slate-300 rounded-lg bg-white"
+                    >
+                        <option value="">All Employees</option>
 
-{/* View Toggle Buttons */}
-<button
-    onClick={() => setViewMode("list")}
-    className={`px-4 py-2 rounded-lg ${
-        viewMode === "list"
-            ? "bg-blue-600 text-white"
-            : "bg-slate-200 text-slate-700"
-    }`}
->
-    List View
-</button>
+                        {employees.map((employee) => (
+                            <option key={employee.id} value={employee.id}>
+                                {employee.name}
+                            </option>
+                        ))}
+                    </select>
 
-<button
-    onClick={() => setViewMode("kanban")}
-    className={`px-4 py-2 rounded-lg ${
-        viewMode === "kanban"
-            ? "bg-blue-600 text-white"
-            : "bg-slate-200 text-slate-700"
-    }`}
->
-    Kanban View
-</button>
+                    {/* Project Filter */}
+                    <select
+                        value={selectedProject}
+                        onChange={(event) => setSelectedProject(event.target.value)}
+                        className="w-full min-w-0 px-4 py-2 border border-slate-300 rounded-lg bg-white"
+                    >
+                        <option value="">All Projects</option>
 
-                <button
-    onClick={() => setIsCreateModalOpen(true)}
-    className= " px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
->
-    + Create Task
-</button>
-</div>
+                        {projects.map((project) => (
+                            <option key={project._id} value={project._id}>
+                                {project.name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                {/* Clear & View Toggle Buttons */}
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-3">
+                    <button
+                        onClick={handleClearFilters}
+                        className="flex-1 sm:flex-none whitespace-nowrap px-4 py-2 bg-slate-200 text-slate-700 text-sm rounded-lg hover:bg-slate-300"
+                    >
+                        Clear Filters
+                    </button>
+
+                    {/* View Toggle Buttons */}
+                    <button
+                        onClick={() => setViewMode("list")}
+                        className={`flex-1 sm:flex-none whitespace-nowrap px-4 py-2 text-sm rounded-lg ${
+                            viewMode === "list"
+                                ? "bg-blue-600 text-white"
+                                : "bg-slate-200 text-slate-700"
+                        }`}
+                    >
+                        List View
+                    </button>
+
+                    <button
+                        onClick={() => setViewMode("kanban")}
+                        className={`flex-1 sm:flex-none whitespace-nowrap px-4 py-2 text-sm rounded-lg ${
+                            viewMode === "kanban"
+                                ? "bg-blue-600 text-white"
+                                : "bg-slate-200 text-slate-700"
+                        }`}
+                    >
+                        Kanban View
+                    </button>
+                </div>
 
             </div>
 
@@ -464,7 +475,7 @@ const paginatedTasks = filteredTasks.slice(
 
             {/* Error */}
             {!isLoading && error && (
-                <p className="text-red-500">
+                <p className="text-red-500 break-words">
                     {error}
                 </p>
             )}
@@ -489,7 +500,7 @@ const paginatedTasks = filteredTasks.slice(
 
     <>
         {/* Existing Task Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
 
             {paginatedTasks.map((task) => (
                 <TaskCard
@@ -508,12 +519,12 @@ const paginatedTasks = filteredTasks.slice(
 
         {/* Existing Pagination Controls */}
         {totalPages > 1 && (
-            <div className="flex justify-center items-center gap-3 mt-8">
+            <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-3 mt-8">
 
                 <button
                     onClick={() => setCurrentPage((prev) => prev - 1)}
                     disabled={currentPage === 1}
-                    className="px-4 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-100"
+                    className="px-3 sm:px-4 py-2 text-sm border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-100"
                 >
                     Previous
                 </button>
@@ -522,7 +533,7 @@ const paginatedTasks = filteredTasks.slice(
                     <button
                         key={index + 1}
                         onClick={() => setCurrentPage(index + 1)}
-                        className={`px-4 py-2 border rounded-lg ${
+                        className={`px-3 sm:px-4 py-2 text-sm border rounded-lg ${
                             currentPage === index + 1
                                 ? "bg-blue-600 text-white"
                                 : "bg-white hover:bg-slate-100"
@@ -535,7 +546,7 @@ const paginatedTasks = filteredTasks.slice(
                 <button
                     onClick={() => setCurrentPage((prev) => prev + 1)}
                     disabled={currentPage === totalPages}
-                    className="px-4 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-100"
+                    className="px-3 sm:px-4 py-2 text-sm border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-100"
                 >
                     Next
                 </button>
@@ -554,7 +565,7 @@ const paginatedTasks = filteredTasks.slice(
 
 {!isLoading && !error && tasks.length > 0 && filteredTasks.length === 0 && (
     <div className="bg-white p-6 rounded-lg border text-center">
-        <p className="text-slate-500">
+        <p className="text-slate-500 break-words">
             No tasks found matching "{searchTerm}".
         </p>
     </div>

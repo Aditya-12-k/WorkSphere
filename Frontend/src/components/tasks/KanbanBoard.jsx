@@ -60,43 +60,45 @@ const handleDragEnd = ({ active, over }) => {
     return (
        <DndContext onDragEnd={handleDragEnd}>
 
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+    <div className="w-full overflow-x-auto pb-4">
+        <div className="flex gap-4 min-w-max lg:min-w-0 lg:grid lg:grid-cols-4">
 
-        {columns.map((column) => {
+            {columns.map((column) => {
 
-            const columnTasks = tasks.filter(
-                (task) => task.status === column.status
-            );
+                const columnTasks = tasks.filter(
+                    (task) => task.status === column.status
+                );
 
-            return (
-                <KanbanColumn
-                    key={column.status}
-                    column={{
-                        ...column,
-                        count: columnTasks.length
-                    }}
-                >
+                return (
+                    <KanbanColumn
+                        key={column.status}
+                        column={{
+                            ...column,
+                            count: columnTasks.length
+                        }}
+                    >
 
-                    {columnTasks.length > 0 ? (
-                        columnTasks.map((task) => (
-                            <KanbanTaskCard
-                                key={task._id}
-                                task={task}
-                                 onEdit={onEdit}
-    onDelete={onDelete}
-    onAssign={onAssign}
-                            />
-                        ))
-                    ) : (
-                        <p className="text-sm text-slate-400 text-center py-6">
-                            No tasks here
-                        </p>
-                    )}
+                        {columnTasks.length > 0 ? (
+                            columnTasks.map((task) => (
+                                <KanbanTaskCard
+                                    key={task._id}
+                                    task={task}
+                                     onEdit={onEdit}
+        onDelete={onDelete}
+        onAssign={onAssign}
+                                />
+                            ))
+                        ) : (
+                            <p className="text-sm text-slate-400 text-center py-6">
+                                No tasks here
+                            </p>
+                        )}
 
-                </KanbanColumn>
-            );
-        })}
+                    </KanbanColumn>
+                );
+            })}
 
+        </div>
     </div>
 
 </DndContext>

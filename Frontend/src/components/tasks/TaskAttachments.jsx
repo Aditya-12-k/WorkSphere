@@ -103,31 +103,31 @@ function TaskAttachments({ task, onClose }) {
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
 
-            <div className="bg-white w-full max-w-2xl rounded-xl shadow-lg p-6 max-h-[90vh] overflow-y-auto">
+            <div className="bg-white w-full max-w-2xl rounded-xl shadow-lg p-4 sm:p-6 max-h-[90vh] overflow-y-auto">
 
-                <div className="flex justify-between items-center mb-5">
+                <div className="flex justify-between items-center gap-3 mb-5">
 
-                    <h2 className="text-xl font-semibold text-slate-800">
+                    <h2 className="text-lg sm:text-xl font-semibold text-slate-800">
                         Task Attachments
                     </h2>
 
                     <button
                         onClick={onClose}
-                        className="text-slate-500 hover:text-red-600 text-xl"
+                        className="shrink-0 text-slate-500 hover:text-red-600 text-xl"
                     >
                         ✕
                     </button>
 
                 </div>
 
-                <p className="text-sm text-slate-500 mb-5">
+                <p className="text-sm text-slate-500 mb-5 break-words">
                     Task: {task.title}
                 </p>
 
                 {/* Error Message */}
 
                 {error && (
-                    <p className="bg-red-100 text-red-700 p-3 rounded-lg mb-4 text-sm">
+                    <p className="bg-red-100 text-red-700 p-3 rounded-lg mb-4 text-sm break-words">
                         {error}
                     </p>
                 )}
@@ -146,13 +146,13 @@ function TaskAttachments({ task, onClose }) {
                         onChange={(event) =>
                             setSelectedFile(event.target.files[0])
                         }
-                        className="w-full border border-slate-300 rounded-lg p-2"
+                        className="w-full border border-slate-300 rounded-lg p-2 text-sm"
                     />
 
                     <button
                         type="submit"
                         disabled={isUploading || !selectedFile}
-                        className="mt-3 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                        className="mt-3 w-full sm:w-auto px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
                     >
                         {isUploading ? "Uploading..." : "Upload Attachment"}
                     </button>
@@ -183,7 +183,7 @@ function TaskAttachments({ task, onClose }) {
 
                             <div
                                 key={attachment._id}
-                                className="flex items-center justify-between gap-3 border rounded-lg p-3"
+                                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border rounded-lg p-3"
                             >
 
                                 <div className="min-w-0">
@@ -192,7 +192,7 @@ function TaskAttachments({ task, onClose }) {
                                         {attachment.originalName}
                                     </p>
 
-                                    <p className="text-xs text-slate-500 mt-1">
+                                    <p className="text-xs text-slate-500 mt-1 break-words">
                                         Uploaded by:{" "}
                                         {attachment.uploadedBy?.name || "Unknown"}
                                     </p>
@@ -203,13 +203,13 @@ function TaskAttachments({ task, onClose }) {
 
                                 </div>
 
-                                <div className="flex gap-2 shrink-0">
+                                <div className="flex flex-wrap gap-2 shrink-0">
 
                                     <a
                                         href={attachment.secureUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="px-3 py-2 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700"
+                                        className="flex-1 sm:flex-none text-center px-3 py-2 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700"
                                     >
                                         Open
                                     </a>
@@ -218,7 +218,7 @@ function TaskAttachments({ task, onClose }) {
                                         onClick={() =>
                                             handleDelete(attachment._id)
                                         }
-                                        className="px-3 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
+                                        className="flex-1 sm:flex-none px-3 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700"
                                     >
                                         Delete
                                     </button>
