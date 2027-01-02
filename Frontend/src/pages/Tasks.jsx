@@ -9,6 +9,7 @@ import DeleteTaskModal from "../components/tasks/DeleteTaskModal";
 import AssignTaskModal from "../components/tasks/AssignTaskModal";
 import KanbanBoard from "../components/tasks/KanbanBoard";
 import TaskComments from "../components/tasks/TaskComments";
+import TaskAttachments from "../components/tasks/TaskAttachments";
 
 function Tasks() {
 
@@ -24,7 +25,7 @@ const [projects, setProjects] = useState([]);
 const [employees, setEmployees] = useState([]);
 const [selectedTask, setSelectedTask] = useState(null);
 const [taskForComments, setTaskForComments] = useState(null);
-
+const [taskForAttachments, setTaskForAttachments] = useState(null);
 
 const [taskToDelete, setTaskToDelete] = useState(null);
  const [taskToAssign, setTaskToAssign] = useState(null);
@@ -138,6 +139,16 @@ const handleOpenComments = (task) => {
 // Close Task Comments
 const handleCloseComments = () => {
     setTaskForComments(null);
+};
+
+// Open Task Attachments
+const handleOpenAttachments = (task) => {
+    setTaskForAttachments(task);
+};
+
+// Close Task Attachments
+const handleCloseAttachments = () => {
+    setTaskForAttachments(null);
 };
 
 
@@ -489,6 +500,7 @@ const paginatedTasks = filteredTasks.slice(
                     onStatusChange={handleTaskStatusChange}
                     onAssign={handleAssignTaskClick}
                     onComments={handleOpenComments}
+                    onAttachments={handleOpenAttachments}
                 />
             ))}
 
@@ -595,6 +607,14 @@ const paginatedTasks = filteredTasks.slice(
     <TaskComments
         task={taskForComments}
         onClose={handleCloseComments}
+    />
+)}
+
+{/* Task Attachments Modal */}
+{taskForAttachments && (
+    <TaskAttachments
+        task={taskForAttachments}
+        onClose={handleCloseAttachments}
     />
 )}
 
