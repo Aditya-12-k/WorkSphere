@@ -40,7 +40,7 @@ export const uploadAttachment = async(req,res)=>{
             taskId:task.id,
             organizationId:req.organizationId,
             uploadedBy:req.user._id,
-            originalName:req.file.originalName,
+            originalName:req.file.originalname,
             publicId:result.public_id,
             secureUrl:result.secure_url,
             mimeType:req.file.mimetype,
@@ -54,7 +54,13 @@ export const uploadAttachment = async(req,res)=>{
             attachment
         });
     }catch(error){
-        console.error("uploaded Attachment Error:",error);
+        console.error("Cloudinary Upload Error:", {
+    message: error.message,
+    http_code: error.http_code,
+    name: error.name,
+    response: error.response,
+    errorDetails: error.error
+});
         return res.status(500).json({
             success:false,
             message:"Failed to upload attachment"

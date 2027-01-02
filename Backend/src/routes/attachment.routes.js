@@ -13,8 +13,15 @@ router.post(
     "/:taskId/attachments",
     authenticatedUser,
     checkOrganizationMemberShip,
-    upload.single(file),
-    uploadAttachment
+ upload.fields([
+    { name: "file", maxCount: 1 },
+    { name: "Value", maxCount: 1 }
+]),
+(req, res, next) => {
+    req.file = req.files?.file?.[0] || req.files?.Value?.[0];
+    next();
+},
+uploadAttachment
 );
 //get Task Attachments
 router.get(
