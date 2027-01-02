@@ -1,7 +1,7 @@
 import Task from "../models/Task.js"
 import Project from "../models/project.model.js";
 import OrganizationMember from "../models/organizationMember.model.js"
-import mongoose, { mongo } from "mongoose";
+import mongoose from "mongoose";
 import { tasks } from "googleapis/build/src/apis/tasks/index.js";
 
 // create a new task
@@ -32,7 +32,7 @@ export const createTask = async(req,res)=>{
             });
         }
         // 3) Check whether project belongs to current organization
-        const project = await OrganizationMember.find({
+        const project = await Project.findOne({
             _id:projectId,
             organizationId:req.organizationId
         })
