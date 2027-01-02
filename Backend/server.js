@@ -16,6 +16,7 @@ import projectRoutes from "./src/routes/project.routes.js";
 import taskRoutes from "./src/routes/task.routes.js";
 import commentRoutes from "./src/routes/comment.routes.js";
 import attachmentRoutes from "./src/routes/attachment.routes.js";
+import activityRoutes from "./src/routes/activity.routes.js";
 
 const app = express();
 
@@ -51,6 +52,7 @@ app.use("/api/v1/projects", projectRoutes);
 app.use("/api/v1/tasks", taskRoutes);
 app.use("/api/v1/tasks",commentRoutes);
 app.use("/api/v1/tasks", attachmentRoutes);
+app.use("/api/v1/activities", activityRoutes);
 
 // Server Port
 const PORT = process.env.PORT || 8000;

@@ -3,6 +3,7 @@ import Project from "../models/project.model.js";
 import OrganizationMember from "../models/organizationMember.model.js"
 import mongoose from "mongoose";
 import { tasks } from "googleapis/build/src/apis/tasks/index.js";
+import logActivity from "../services/activity.service.js";
 
 // create a new task
 export const createTask = async(req,res)=>{
@@ -75,18 +76,31 @@ export const createTask = async(req,res)=>{
         }
     }
     // 6) create Task
-    const task = await Task.create({
-        title,
-        description,
-        organizationId:req.organizationId,
-        projectId,
-        assignedTo:assignedTo || null,
-        createdBy:req.user._id,
-        startDate:startDate,
-        dueDate:taskDueDate,
-        priority,
-        estimatedHours
-    });
+   const task = await Task.create({
+    title,
+    description,
+    organizationId: req.organizationId,
+    projectId,
+    assignedTo,
+    createdBy: req.user._id,
+    priority,
+    startDate,
+    dueDate,
+    estimatedHours
+});
+await logActivity({
+    organizationId: req.organizationId,
+    userId: req.user._id,
+    action: "created",
+    entityType: "task",
+    entityId: task._id,
+    description: `Created task: ${task.title}`,
+    metadata: {
+        taskTitle: task.title,
+        projectId: task.projectId,
+        priority: task.priority
+    }
+});
     return res.status(201).json({
         success:true,
         message:"Task created successfully.",
@@ -195,6 +209,8 @@ export const updateTask = async(req,res)=>{
                 message:"Task not Found"
             });
         }
+        // Track changed fields for activity history
+const updatedFields = {};
         // 3) validate title
         if(title !== undefined){
             if(typeof title !== "string" || !title.trim()){
@@ -203,11 +219,21 @@ export const updateTask = async(req,res)=>{
                     message:"Task title cannot be empty"
                 });
             }
-            task.title = title.trim();
+            updatedFields.title = {
+    old: task.title,
+    new: title.trim()
+};
+
+task.title = title.trim();
         }
         // update description 
         if(description !== undefined){
-            task.description = description;
+           updatedFields.description = {
+    old: task.description,
+    new: description
+};
+
+task.description = description; 
         }
         //5) validate and update dates
         const newStartDate = startDate !== undefined ? new Date(startDate): task.startDate;
@@ -224,8 +250,22 @@ export const updateTask = async(req,res)=>{
                 message:"Due date cannot be before start date"
             });
         }
-        task.startDate = newStartDate;
-        task.dueDate = newDueDate;
+if (startDate !== undefined) {
+    updatedFields.startDate = {
+        old: task.startDate,
+        new: newStartDate
+    };
+}
+
+if (dueDate !== undefined) {
+    updatedFields.dueDate = {
+        old: task.dueDate,
+        new: newDueDate
+    };
+}
+
+task.startDate = newStartDate;
+task.dueDate = newDueDate;
         // 6) update priority
         if(priority !== undefined){
             if(!["low","medium","high","urgent"].includes(priority)){
@@ -235,7 +275,12 @@ export const updateTask = async(req,res)=>{
                     message:"Invalid task priority"
                 });
             }
-            task.priority = priority;
+            updatedFields.priority = {
+    old: task.priority,
+    new: priority
+};
+
+task.priority = priority;
 
         }
         // 7) update estimated hour
@@ -248,10 +293,30 @@ export const updateTask = async(req,res)=>{
                     message:"Estimated hours must be a valid non-negative number"
                 });
             }
-            task.estimatedHours = estimatedHours;
+            updatedFields.estimatedHours = {
+    old: task.estimatedHours,
+    new: estimatedHours
+};
+
+task.estimatedHours = estimatedHours;
         }
         // 8) save update task
         await task.save(); 
+        // Log task update activity
+if (Object.keys(updatedFields).length > 0) {
+    await logActivity({
+        organizationId: req.organizationId,
+        userId: req.user._id,
+        action: "updated",
+        entityType: "task",
+        entityId: task._id,
+        description: `Updated task: ${task.title}`,
+        metadata: {
+            taskTitle: task.title,
+            updatedFields
+        }
+    });
+}
         return res.status(200).json({
             success:true,
             message:"Task updated successfully",
@@ -294,7 +359,21 @@ export const deleteTask = async (req, res) => {
                 message: "Task not found."
             });
         }
-
+// 4. Log task deletion activity
+await logActivity({
+    organizationId: req.organizationId,
+    userId: req.user._id,
+    action: "deleted",
+    entityType: "task",
+    entityId: task._id,
+    description: `Deleted task: ${task.title}`,
+    metadata: {
+        taskTitle: task.title,
+        projectId: task.projectId,
+        priority: task.priority,
+        status: task.status
+    }
+});
         return res.status(200).json({
             success: true,
             message: "Task deleted successfully."
@@ -410,8 +489,11 @@ export const updateTaskStatus = async (req,res)=>{
                 message:"task not found"
             })
         }
-        // 4) update status
-        task.status = status;
+        // 4) Capture old status
+const oldStatus = task.status;
+
+// Update status
+task.status = status;
 
         //5) Manage completion date
       if(status === "completed"){
@@ -422,6 +504,22 @@ export const updateTaskStatus = async (req,res)=>{
     task.completedAt = null;
 }
         await task.save();
+        // 6) Log task status change activity
+if (oldStatus !== status) {
+    await logActivity({
+        organizationId: req.organizationId,
+        userId: req.user._id,
+        action: "status_changed",
+        entityType: "task",
+        entityId: task._id,
+        description: `Changed task status from ${oldStatus} to ${status}`,
+        metadata: {
+            taskTitle: task.title,
+            oldStatus,
+            newStatus: status
+        }
+    });
+}
         return res.status(200).json({
             success:true,
             message:"Task status updated successfully",
